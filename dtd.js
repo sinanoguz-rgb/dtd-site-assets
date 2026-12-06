@@ -264,6 +264,12 @@
     mobileHeader(data || {}, logo);
     watchLate(data || {}, logo);
 
+    // Home page service cards: the description is a 2-sentence page intro; a card shows only sentence 1
+    document.querySelectorAll(".dtd .dtd-tile-body p").forEach(function (p) {
+      var m = p.textContent.trim().match(/^(.+?[.!?])\s+\S/);
+      if (m) p.textContent = m[1];
+    });
+
     // 9. Lightbox for gallery photos
     var lb = document.createElement("div");
     lb.className = "dtd-lightbox";
