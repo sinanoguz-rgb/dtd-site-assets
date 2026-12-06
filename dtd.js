@@ -207,19 +207,8 @@
       var f = img.getAttribute("data-fallback-src");
       if (blank(img.getAttribute("src")) && !blank(f)) img.setAttribute("src", f.trim());
     });
-    // GHL header/footer logo: the template has a "Put your image" placeholder there.
-    // Swap it for the Logo custom value (or keep it hidden if there is no logo yet).
     var logo = (document.querySelector(".dtd") || { getAttribute: function () { return ""; } }).getAttribute("data-logo");
-    document.querySelectorAll("img").forEach(function (img) {
-      if (img.closest(".dtd") || (img.getAttribute("src") || "").indexOf(PLACEHOLDER) === -1) return;
-      if (!blank(logo)) {
-        img.setAttribute("src", logo.trim()); img.removeAttribute("srcset"); img.style.objectFit = "contain";
-        // GHL's optimized images also list phone/tablet copies of the placeholder in <source> tags; drop them
-        var pic = img.closest("picture");
-        if (pic) Array.prototype.forEach.call(pic.querySelectorAll("source"), function (s) { s.parentNode.removeChild(s); });
-      }
-      img.classList.add("dtd-logo-ok");
-    });
+    swapLogos(logo);
 
     // 2. Images with no URL: remove them (and their link/figure wrapper)
     document.querySelectorAll(".dtd img").forEach(function (img) {
@@ -273,6 +262,7 @@
     // 8. GHL header/footer menus
     tidyMenus();
     mobileHeader(data || {}, logo);
+    watchLate(data || {}, logo);
 
     // 9. Lightbox for gallery photos
     var lb = document.createElement("div");
@@ -283,6 +273,30 @@
     document.querySelectorAll(".dtd .dtd-gallery img").forEach(function (img) {
       img.addEventListener("click", function () { lb.querySelector("img").src = img.src; lb.classList.add("on"); });
     });
+  }
+  // GHL header/footer logo: the template has a "Put your image" placeholder there.
+  // Swap it for the Logo custom value (or keep it hidden if there is no logo yet).
+  function swapLogos(logo) {
+    document.querySelectorAll("img").forEach(function (img) {
+      if (img.closest(".dtd") || (img.getAttribute("src") || "").indexOf(PLACEHOLDER) === -1) return;
+      if (!blank(logo)) {
+        img.setAttribute("src", logo.trim()); img.removeAttribute("srcset"); img.style.objectFit = "contain";
+        // GHL's optimized images also list phone/tablet copies of the placeholder in <source> tags; drop them
+        var pic = img.closest("picture");
+        if (pic) Array.prototype.forEach.call(pic.querySelectorAll("source"), function (s) { s.parentNode.removeChild(s); });
+      }
+      img.classList.add("dtd-logo-ok");
+    });
+  }
+  // GHL draws some parts (footer, phone header) late, even after our timed re-runs: watch for them
+  function watchLate(data, logo) {
+    if (window.__dtdWatch || !window.MutationObserver) return;
+    var t = null;
+    window.__dtdWatch = new MutationObserver(function () {
+      clearTimeout(t);
+      t = setTimeout(function () { swapLogos(logo); mobileHeader(data, logo); }, 150);
+    });
+    window.__dtdWatch.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
   }
   // GHL's phone header: its menu logo is empty in the template, and it has no phone number.
   // Fill the logo from the Logo value and add a tap-to-call button, so both stay visible while scrolling
@@ -298,7 +312,7 @@
     var phone = data.company_twilio_phone, tel = data.company_phone_functional || phone;
     if (blank(phone)) return;
     document.querySelectorAll("[id^='section-'].mobile-only, .c-section.mobile-only").forEach(function (sec) {
-      if (sec.closest(".dtd") || sec.querySelector(".dtd-mphone") || !/sticky/.test(sec.className)) return;
+      if (sec.closest(".dtd") || sec.querySelector(".dtd-mphone") || !sec.querySelector(".c-nav-menu")) return;
       var a = document.createElement("a");
       a.className = "dtd-mphone";
       a.href = "tel:" + tel.replace(/[^+\d]/g, "");
