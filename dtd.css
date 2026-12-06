@@ -152,5 +152,12 @@ img[src*="5c20db4c-a6f7-46e4-bfeb-dd8afaf0c07b"]:not(.dtd-logo-ok){visibility:hi
   /* Trust facts on phones: one neat column, centered as a group */
   .dtd-trust-row{flex-direction:column;align-items:flex-start;width:fit-content;max-width:100%;margin:0 auto;gap:12px}
 }
+/* Phone header (GHL's own, mobile only): logo + tap-to-call button that stay on top while scrolling */
+img.dtd-mlogo{max-height:52px;width:auto;object-fit:contain}
+.dtd-mphone{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5;display:inline-flex;align-items:center;gap:7px;
+  background:var(--dtd-accent,#da4f22);color:#fff!important;text-decoration:none;font:700 15px/1 Poppins,Arial,sans-serif;
+  padding:10px 14px;border-radius:8px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.dtd-mphone svg{width:16px;height:16px;flex:none}
+@media (max-width:360px){.dtd-mphone{font-size:13px;padding:9px 10px}}
 /* Anything the script marks empty disappears */
 .dtd-empty{display:none!important}

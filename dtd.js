@@ -267,6 +267,7 @@
 
     // 8. GHL header/footer menus
     tidyMenus();
+    mobileHeader(data || {}, logo);
 
     // 9. Lightbox for gallery photos
     var lb = document.createElement("div");
@@ -276,6 +277,30 @@
     lb.addEventListener("click", function () { lb.classList.remove("on"); });
     document.querySelectorAll(".dtd .dtd-gallery img").forEach(function (img) {
       img.addEventListener("click", function () { lb.querySelector("img").src = img.src; lb.classList.add("on"); });
+    });
+  }
+  // GHL's phone header: its menu logo is empty in the template, and it has no phone number.
+  // Fill the logo from the Logo value and add a tap-to-call button, so both stay visible while scrolling
+  // (GHL already keeps that header fixed at the top).
+  function mobileHeader(data, logo) {
+    document.querySelectorAll(".c-nav-menu img").forEach(function (img) {
+      if (img.closest(".dtd") || !blank(img.getAttribute("src")) || blank(logo)) return;
+      img.setAttribute("src", logo.trim());
+      img.removeAttribute("srcset");
+      img.style.display = "";
+      img.classList.add("dtd-mlogo", "dtd-logo-ok");
+    });
+    var phone = data.company_twilio_phone, tel = data.company_phone_functional || phone;
+    if (blank(phone)) return;
+    document.querySelectorAll("[id^='section-'].mobile-only, .c-section.mobile-only").forEach(function (sec) {
+      if (sec.closest(".dtd") || sec.querySelector(".dtd-mphone") || !/sticky/.test(sec.className)) return;
+      var a = document.createElement("a");
+      a.className = "dtd-mphone";
+      a.href = "tel:" + tel.replace(/[^+\d]/g, "");
+      a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span></span>';
+      a.querySelector("span").textContent = phone;
+      if (!blank(data.colors__secondary)) a.style.background = data.colors__secondary.trim();
+      (sec.querySelector(".inner") || sec).appendChild(a);
     });
   }
   // Exact full width (CSS 100vw also counts the scrollbar)
