@@ -212,7 +212,12 @@
     var logo = (document.querySelector(".dtd") || { getAttribute: function () { return ""; } }).getAttribute("data-logo");
     document.querySelectorAll("img").forEach(function (img) {
       if (img.closest(".dtd") || (img.getAttribute("src") || "").indexOf(PLACEHOLDER) === -1) return;
-      if (!blank(logo)) { img.setAttribute("src", logo.trim()); img.removeAttribute("srcset"); img.style.objectFit = "contain"; }
+      if (!blank(logo)) {
+        img.setAttribute("src", logo.trim()); img.removeAttribute("srcset"); img.style.objectFit = "contain";
+        // GHL's optimized images also list phone/tablet copies of the placeholder in <source> tags; drop them
+        var pic = img.closest("picture");
+        if (pic) Array.prototype.forEach.call(pic.querySelectorAll("source"), function (s) { s.parentNode.removeChild(s); });
+      }
       img.classList.add("dtd-logo-ok");
     });
 

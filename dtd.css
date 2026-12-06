@@ -161,3 +161,5 @@ img.dtd-mlogo{max-height:52px;width:auto;object-fit:contain}
 @media (max-width:360px){.dtd-mphone{font-size:13px;padding:9px 10px}}
 /* Anything the script marks empty disappears */
 .dtd-empty{display:none!important}
+/* Styles loaded: show the design (the page code hides it until now) */
+.dtd{visibility:visible!important}
