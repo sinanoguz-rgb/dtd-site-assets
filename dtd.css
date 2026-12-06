@@ -153,7 +153,8 @@ img[src*="5c20db4c-a6f7-46e4-bfeb-dd8afaf0c07b"]:not(.dtd-logo-ok){visibility:hi
   .dtd-trust-row{flex-direction:column;align-items:flex-start;width:fit-content;max-width:100%;margin:0 auto;gap:12px}
 }
 /* Phone header (GHL's own, mobile only): logo + tap-to-call button that stay on top while scrolling */
-img.dtd-mlogo{max-height:52px;width:auto;object-fit:contain}
+/* GHL keeps re-setting display:none and a 100px box on the phone-header logo; these win over it */
+img.dtd-mlogo{display:block!important;width:auto!important;max-width:150px!important;max-height:52px!important;object-fit:contain!important}
 .dtd-mphone{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5;display:inline-flex;align-items:center;gap:7px;
   background:var(--dtd-accent,#da4f22);color:#fff!important;text-decoration:none;font:700 15px/1 Poppins,Arial,sans-serif;
   padding:10px 14px;border-radius:8px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.2)}
