@@ -1,0 +1,297 @@
+/* Dusk to Dawn template v2: shared behavior.
+   Page text comes from the page's GHL Rich Text element; settings/photos from the hidden data box.
+   This script fills the design from those two, then tidies up:
+   hides anything left empty, sets colors, picks video vs photo for the hero, hides
+   empty menu items in GHL's header, and adds a simple photo lightbox. */
+(function () {
+  var PLACEHOLDER = "5c20db4c-a6f7-46e4-bfeb-dd8afaf0c07b"; // template's "Put your image" file
+  function blank(s) {
+    s = (s || "").trim();
+    return !s || s.indexOf("{{") !== -1 || s.indexOf("custom_values") !== -1;
+  }
+  function tidyMenus() {
+    // GHL menus (desktop, mobile, footer): hide links whose text is empty (unused services/areas)
+    document.querySelectorAll("a").forEach(function (a) {
+      if (a.closest(".dtd") || a.style.display === "none") return;
+      if (blank(a.textContent) && !a.querySelector("img, svg, i, picture, video")) {
+        var li = a.closest("li") || a;
+        li.style.display = "none";
+      }
+    });
+  }
+  // The mobile menu is built when it opens, so re-check whenever the page changes
+  var pending = null;
+  if (window.MutationObserver) new MutationObserver(function () {
+    if (!pending) pending = setTimeout(function () { pending = null; tidyMenus(); }, 120);
+  }).observe(document.documentElement, { childList: true, subtree: true });
+
+  // Long text: split into two paragraphs at the sentence nearest the middle (like the original pages)
+  function splitParas() {
+    document.querySelectorAll(".dtd p[data-split]").forEach(function (p) {
+      var t = p.textContent.trim();
+      if (t.length < 380) return;
+      var cut = -1, best = 1e9, re = /[.!?]\s+(?=[A-Z])/g, m;
+      while ((m = re.exec(t))) {
+        var d = Math.abs(m.index - t.length / 2);
+        if (d < best) { best = d; cut = m.index + 1; }
+      }
+      if (cut < 0) return;
+      var p2 = document.createElement("p");
+      p2.textContent = t.slice(cut).trim();
+      p.textContent = t.slice(0, cut).trim();
+      p.parentNode.insertBefore(p2, p.nextSibling);
+    });
+  }
+
+  // "Get Free Quote" buttons: open the page's GHL quote popup by pressing GHL's own
+  // "Get Free Quote" button (in the header). No popup button? Scroll to the GHL form instead.
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#dtd-quote"]');
+    if (!a || document.getElementById("dtd-quote")) return;
+    e.preventDefault();
+    var ghlBtn = Array.prototype.filter.call(document.querySelectorAll("button, a"), function (b) {
+      return !b.closest(".dtd") && /^\s*get (a )?free quote\s*$/i.test(b.textContent);
+    })[0];
+    if (ghlBtn) { ghlBtn.click(); return; }
+    var target = Array.prototype.filter.call(document.querySelectorAll("form, iframe[src*='form']"),
+      function (f) { return !f.closest(".dtd"); })[0];
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+  // GHL does not fill {{custom_values.x}} inside code elements, but it does fill them in its own
+  // text elements. So each site has one hidden GHL text element holding "[[key]]value" pairs
+  // between [[dtd-data]] and [[dtd-end]]. We read it, hide it, and fill the page ourselves.
+  function readData() {
+    var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = walk.nextNode())) {
+      if (n.nodeValue.indexOf("[[dtd-data]]") === -1 || n.parentElement.closest(".dtd, script, style, textarea")) continue;
+      var box = n.parentElement;
+      while (box && box.textContent.indexOf("[[dtd-end]]") === -1) box = box.parentElement;
+      if (!box) return null;
+      var text = box.textContent, data = {}, m;
+      var re = /\[\[([a-z0-9_]+)\]\]([\s\S]*?)(?=\[\[[a-z0-9_-]+\]\]|$)/g;
+      while ((m = re.exec(text))) data[m[1]] = blank(m[2]) ? "" : m[2].trim();
+      // GHL's reviews widget address is just the sub-account's ID
+      if (!data.review_widget_url && data.location_id)
+        data.review_widget_url = "https://backend.leadconnectorhq.com/appengine/reviews/get_widget/" + data.location_id;
+      box.style.display = "none";
+      var wrap = box.closest("[class*='c-paragraph'],[class*='c-text'],[class*='c-heading']");
+      if (wrap) wrap.style.display = "none";
+      return data;
+    }
+    return null;
+  }
+  // Page text lives in the page's GHL Rich Text element (GHL fills it before sending the page, so
+  // search engines and AI tools read real sentences). Line N of it goes into the design's slot N.
+  function fillSlots() {
+    document.querySelectorAll(".dtd").forEach(function (r) {
+      var slots = Array.prototype.slice.call(r.querySelectorAll("[data-slot]"));
+      if (!slots.length) return;
+      slots.sort(function (a, b) { return a.getAttribute("data-slot") - b.getAttribute("data-slot"); });
+      // The page's text box: the first Rich Text after the design that has a main heading (h1)
+      var box = Array.prototype.filter.call(document.querySelectorAll(".c-rich-text, [id^='rich-text']"), function (x) {
+        return !x.closest(".dtd") && (r.compareDocumentPosition(x) & 4) && x.querySelector("h1");
+      })[0];
+      if (!box) { console.warn("dtd: no Rich Text element with the page text found"); return; }
+      var lines = Array.prototype.filter.call(box.querySelectorAll("h1,h2,h3,h4,h5,h6,p"), function (e) {
+        return !e.parentElement.closest("h1,h2,h3,h4,h5,h6,p");
+      });
+      while (lines.length > slots.length && !lines[lines.length - 1].textContent.trim()) lines.pop(); // editor's extra empty line
+      if (lines.length !== slots.length) {
+        console.warn("dtd: the page text has " + lines.length + " lines, the design expects " + slots.length);
+        return; // leave the text box visible so the mismatch is easy to spot
+      }
+      slots.forEach(function (s, i) {
+        var line = lines[i];
+        if (/^H[1-6]$/.test(line.tagName)) {
+          // A heading: the real heading element takes the slot's place (and its look)
+          Array.prototype.forEach.call(s.attributes, function (at) { line.setAttribute(at.name, at.value); });
+          s.parentNode.replaceChild(line, s);
+        } else {
+          while (line.firstChild) s.appendChild(line.firstChild);
+        }
+      });
+      (box.closest(".c-rich-text") || box).style.display = "none";
+    });
+  }
+  // Photos that search engines should see come from native GHL Image elements placed after the code
+  // (GHL fills their photo + alt text before sending). Image element N goes into the design's
+  // data-img-slot N. Only Image elements in the same page section as the design are used.
+  function fillImages() {
+    document.querySelectorAll(".dtd").forEach(function (r) {
+      var slots = r.querySelectorAll("[data-img-slot]");
+      if (!slots.length) return;
+      var scope = r.closest("[id^='section-'], .c-section") || document.body;
+      var imgs = Array.prototype.filter.call(scope.querySelectorAll(".c-image, [id^='image-']"), function (x) {
+        return !x.closest(".dtd") && (r.compareDocumentPosition(x) & 4) && !x.parentElement.closest(".c-image, [id^='image-']");
+      });
+      Array.prototype.forEach.call(slots, function (s) {
+        var box = imgs[+s.getAttribute("data-img-slot")], img = box && box.querySelector("img");
+        if (box) box.style.display = "none";
+        if (!img || blank(img.getAttribute("src"))) { s.classList.add("dtd-empty"); return; }
+        img.style.display = "";
+        s.appendChild(img.closest("picture") || img);
+      });
+    });
+  }
+  // Links: GHL's Rich Text adds rel="nofollow" and target="_blank" to every link; undo that for our own
+  // pages. Drop links whose address or text came out empty, and tidy "a · b · c" lists.
+  function tidyLinks() {
+    document.querySelectorAll(".dtd a").forEach(function (a) {
+      var href = (a.getAttribute("href") || "").trim();
+      if (href.charAt(0) === "/" || href.indexOf(location.hostname) !== -1) { a.removeAttribute("rel"); a.removeAttribute("target"); }
+      if (href.charAt(0) === "#" || href.indexOf("tel:") === 0) return;
+      if (!href || href === "/" || blank(href) || blank(a.textContent)) a.parentNode && a.parentNode.removeChild(a);
+    });
+    document.querySelectorAll(".dtd [data-links]").forEach(function (p) {
+      var links = Array.prototype.slice.call(p.querySelectorAll("a"));
+      p.innerHTML = "";
+      links.forEach(function (a, n) { if (n) p.appendChild(document.createTextNode(" · ")); p.appendChild(a); });
+      if (!links.length) p.classList.add("dtd-empty");
+    });
+  }
+  function fill(data) {
+    var re = /\{\{\s*custom_values\.(\w+)\s*\}\}/g;
+    function sub(s, url) {
+      return s.replace(re, function (_, k, at, all) {
+        var v = data[k] || "";
+        // inside a link's ?query part (e.g. the map search), "&" in "Home & Fire" must be encoded
+        return url && all.lastIndexOf("?", at) !== -1 ? encodeURIComponent(v) : v;
+      });
+    }
+    document.querySelectorAll(".dtd [data-cv]").forEach(function (el) {
+      el.textContent = data[el.getAttribute("data-cv")] || "";
+    });
+    document.querySelectorAll(".dtd").forEach(function (r) {
+      var walk = document.createTreeWalker(r, NodeFilter.SHOW_TEXT), n;
+      while ((n = walk.nextNode())) if (n.nodeValue.indexOf("custom_values") !== -1) n.nodeValue = sub(n.nodeValue);
+      [r].concat(Array.prototype.slice.call(r.querySelectorAll("*"))).forEach(function (el) {
+        Array.prototype.slice.call(el.attributes).forEach(function (a) {
+          if (a.value.indexOf("custom_values") !== -1) el.setAttribute(a.name, sub(a.value, a.name === "src" || a.name === "href"));
+        });
+      });
+    });
+  }
+
+  var done = false, tries = 0;
+  function run() {
+    var root = document.querySelectorAll(".dtd");
+    if (!root.length || done) return;
+    tries++;
+    var data = readData();
+    if (!data && tries < 3) return; // the data element may not be on the page yet; try again later
+    done = true;
+    if (data) fill(data);
+    fillSlots();
+    fillImages();
+    tidyLinks();
+    // Pieces that only make sense when a value is set (e.g. "30 years in business"): data-if holds the value
+    document.querySelectorAll(".dtd [data-if]").forEach(function (el) {
+      if (blank(el.getAttribute("data-if"))) el.classList.add("dtd-empty");
+    });
+    // Empty text with a fallback (e.g. no service description -> use the sub headline)
+    document.querySelectorAll(".dtd [data-fallback]").forEach(function (el) {
+      var f = el.getAttribute("data-fallback");
+      if (blank(el.textContent) && !blank(f)) el.textContent = f.trim();
+    });
+    splitParas();
+
+    // 1. Colors from custom values
+    root.forEach(function (r) {
+      var m = r.getAttribute("data-main"), a = r.getAttribute("data-accent");
+      if (!blank(m)) r.style.setProperty("--main", m.trim());
+      if (!blank(a)) r.style.setProperty("--accent", a.trim());
+    });
+
+    // Photo with a fallback (e.g. no service photo -> the site's hero image)
+    document.querySelectorAll(".dtd img[data-fallback-src]").forEach(function (img) {
+      var f = img.getAttribute("data-fallback-src");
+      if (blank(img.getAttribute("src")) && !blank(f)) img.setAttribute("src", f.trim());
+    });
+    // GHL header/footer logo: the template has a "Put your image" placeholder there.
+    // Swap it for the Logo custom value (or keep it hidden if there is no logo yet).
+    var logo = (document.querySelector(".dtd") || { getAttribute: function () { return ""; } }).getAttribute("data-logo");
+    document.querySelectorAll("img").forEach(function (img) {
+      if (img.closest(".dtd") || (img.getAttribute("src") || "").indexOf(PLACEHOLDER) === -1) return;
+      if (!blank(logo)) { img.setAttribute("src", logo.trim()); img.removeAttribute("srcset"); img.style.objectFit = "contain"; }
+      img.classList.add("dtd-logo-ok");
+    });
+
+    // 2. Images with no URL: remove them (and their link/figure wrapper)
+    document.querySelectorAll(".dtd img").forEach(function (img) {
+      if (blank(img.getAttribute("src"))) {
+        var box = img.closest("[data-box]") || img;
+        box.classList.add("dtd-empty");
+      }
+    });
+
+    // 3. Text pieces marked data-need: hide when empty
+    document.querySelectorAll(".dtd [data-need]").forEach(function (el) {
+      if (blank(el.textContent) && !el.querySelector("img:not(.dtd-empty)")) el.classList.add("dtd-empty");
+    });
+
+    // 4. Links/frames whose URL is empty
+    document.querySelectorAll(".dtd [data-href-need]").forEach(function (el) {
+      if (blank(el.getAttribute("href") || el.getAttribute("src"))) el.classList.add("dtd-empty");
+    });
+
+    // 5. Blocks that end up with nothing visible inside
+    var blocks = Array.prototype.slice.call(document.querySelectorAll(".dtd [data-block]")).reverse();
+    blocks.forEach(function (b) {
+      var visible = b.querySelectorAll("[data-need]:not(.dtd-empty), img:not(.dtd-empty), iframe:not(.dtd-empty), video");
+      if (!visible.length) b.classList.add("dtd-empty");
+    });
+
+    // 6. Photo grids with one photo left: single column
+    document.querySelectorAll(".dtd .dtd-photos").forEach(function (g) {
+      var n = g.querySelectorAll("img:not(.dtd-empty)").length;
+      if (n === 1) g.classList.add("dtd-one");
+      if (n === 0) {
+        var split = g.closest(".dtd-split");
+        if (split) split.classList.add("dtd-solo");
+      }
+    });
+
+    // 7. Hero: video if there is one, else photo
+    document.querySelectorAll(".dtd [data-hero-video]").forEach(function (box) {
+      var url = box.getAttribute("data-hero-video");
+      if (blank(url)) return;
+      var v = document.createElement("video");
+      v.className = "dtd-hero-media";
+      v.muted = true; v.autoplay = true; v.loop = true; v.playsInline = true;
+      v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+      v.src = url.trim();
+      var img = box.querySelector("img.dtd-hero-media");
+      if (img) img.classList.add("dtd-empty");
+      box.insertBefore(v, box.firstChild);
+    });
+
+    // 8. GHL header/footer menus
+    tidyMenus();
+
+    // 9. Lightbox for gallery photos
+    var lb = document.createElement("div");
+    lb.className = "dtd-lightbox";
+    lb.innerHTML = "<img alt=''>";
+    document.body.appendChild(lb);
+    lb.addEventListener("click", function () { lb.classList.remove("on"); });
+    document.querySelectorAll(".dtd .dtd-gallery img").forEach(function (img) {
+      img.addEventListener("click", function () { lb.querySelector("img").src = img.src; lb.classList.add("on"); });
+    });
+  }
+  // Exact full width (CSS 100vw also counts the scrollbar)
+  function fit() {
+    var w = document.documentElement.clientWidth;
+    document.querySelectorAll(".dtd").forEach(function (r) {
+      r.style.left = "0"; r.style.marginLeft = "0";
+      r.style.width = w + "px"; r.style.maxWidth = w + "px";
+      r.style.marginLeft = -r.getBoundingClientRect().left + "px";
+    });
+  }
+  window.addEventListener("resize", fit);
+  window.addEventListener("load", fit);
+  setTimeout(fit, 0); setTimeout(fit, 1500);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
+  else run();
+  setTimeout(function () { run(); tidyMenus(); }, 1500); // GHL sometimes renders late
+  setTimeout(function () { run(); tidyMenus(); }, 4000);
+})();
