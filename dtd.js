@@ -254,7 +254,7 @@
     // Photo with a fallback (e.g. no service photo -> the site's hero image)
     document.querySelectorAll(".dtd img[data-fallback-src]").forEach(function (img) {
       var f = img.getAttribute("data-fallback-src");
-      if (blank(img.getAttribute("src")) && !blank(f)) img.setAttribute("src", f.trim());
+      if (blank(img.getAttribute("src")) && !blank(f)) { img.setAttribute("src", f.trim()); img.classList.add("dtd-fallback"); }
     });
     var logo = (document.querySelector(".dtd") || { getAttribute: function () { return ""; } }).getAttribute("data-logo");
     swapLogos(logo);
@@ -290,20 +290,10 @@
       if (n === 1) g.classList.add("dtd-one");
       if (n === 0) {
         var split = g.closest(".dtd-split");
-        // Home About Us: no photo -> show the map in its place
-        if (split && split.querySelector(".dtd-about-map")) split.classList.add("dtd-nophoto");
-        else if (split) split.classList.add("dtd-solo");
+        if (split) split.classList.add("dtd-solo");
       }
     });
 
-    // Home About Us: "Serving N local towns" counts the town chips on the page (hidden if fewer than 2)
-    document.querySelectorAll(".dtd [data-area-count]").forEach(function (el) {
-      var n = Array.prototype.filter.call(document.querySelectorAll(".dtd .dtd-chip"), function (c) {
-        return !c.classList.contains("dtd-empty") && !blank(c.textContent);
-      }).length;
-      if (n < 2) { var box = el.closest("[data-area-count-box]"); if (box) box.style.display = "none"; }
-      else el.textContent = n;
-    });
     // Home About Us: one long text reads better as two paragraphs (split at the sentence nearest the middle)
     document.querySelectorAll(".dtd .dtd-about-text").forEach(function (p) {
       var t = p.textContent.trim(), parts = t.match(/[^.!?]+[.!?]+(\s+|$)/g);
