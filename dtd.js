@@ -354,16 +354,22 @@
       var hs = section(head);
       if (hs) {
         // GHL hides "desktop" sections on phones by class: our header is for every screen size
-        // GHL puts its hiding classes back when it redraws, so keep watching and undo it each time
+        // GHL marks the section AND its row/column "desktop only", and puts those classes back when it
+        // redraws: undo it on every level from our header up to the section, and keep watching
         var HIDE = ["desktop-only", "mobile-only", "mobile-hide", "tablet-hide", "desktop-hide", "hide-mobile", "hidden-mobile"];
+        var levels = [], el = head.parentElement;
+        while (el) { levels.push(el); if (el === hs) break; el = el.parentElement; }
         var keep = function () {
-          if (HIDE.some(function (c) { return hs.classList.contains(c); })) hs.classList.remove.apply(hs.classList, HIDE);
+          levels.forEach(function (x) {
+            if (HIDE.some(function (c) { return x.classList.contains(c); })) x.classList.remove.apply(x.classList, HIDE);
+          });
           if (hs.style.getPropertyValue("display") !== "block" || hs.style.getPropertyPriority("display") !== "important")
             hs.style.setProperty("display", "block", "important");
         };
         keep();
         hs.classList.add("dtd-hsec");
-        new MutationObserver(keep).observe(hs, { attributes: true, attributeFilter: ["class", "style"] });
+        var mo = new MutationObserver(keep);
+        levels.forEach(function (x) { mo.observe(x, { attributes: true, attributeFilter: ["class", "style"] }); });
         hs.style.zIndex = "60";
         // GHL's own "Get Free Quote" button stays (it opens the quote popup) but out of sight
         Array.prototype.forEach.call(hs.querySelectorAll(".c-button, button, a"), function (b) {
