@@ -5,6 +5,7 @@
   /* full screen width even when GHL puts the code inside a boxed row */
   width:100vw;max-width:100vw;position:relative;left:50%;margin-left:-50vw}
 html,body{overflow-x:hidden}
+@supports (overflow-x:clip){html,body{overflow-x:clip}} /* clip keeps the sticky header working */
 .dtd{background:var(--page)}
 .dtd *{box-sizing:border-box}
 .dtd h1,.dtd h2,.dtd h3,.dtd .dtd-kicker{font-family:Poppins,Arial,sans-serif;margin:0 0 .4em;line-height:1.2}
@@ -184,4 +185,72 @@ img.dtd-mlogo{display:block!important;width:auto!important;max-width:150px!impor
 /* Breadcrumb above the service page heading */
 .dtd-crumbs{font:500 14px/1.4 Poppins,Arial,sans-serif;margin:0 0 10px;color:rgba(255,255,255,.85)}
 .dtd-crumbs a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+/* ---------- Coded header (global section: replaces GHL's desktop + phone navigation) ---------- */
+.dtd.dtd-header{overflow:visible;background:var(--main);color:#fff;font-family:Poppins,Arial,sans-serif;line-height:1.3;
+  box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.dtd-hrow{display:flex;align-items:center;gap:22px;min-height:84px;max-width:1300px}
+.dtd-hlogo{flex:none;display:flex;align-items:center}
+.dtd-hlogo img{display:block;width:auto;max-width:170px;max-height:64px;object-fit:contain}
+.dtd-nav{display:flex;align-items:center;gap:4px;margin-left:auto}
+.dtd-header .dtd-nl{display:block;background:none;border:0;cursor:pointer;color:#fff;text-decoration:none;
+  font:500 16px/1 Poppins,Arial,sans-serif;padding:12px 12px;transition:color .15s}
+.dtd-header .dtd-nl:hover,.dtd-header .dtd-nl:focus-visible,.dtd-dd:hover>.dtd-ddb,.dtd-dd-open>.dtd-ddb{color:var(--accent)}
+.dtd-ddb::after{content:"";display:inline-block;width:7px;height:7px;margin-left:8px;border:solid currentColor;
+  border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}
+.dtd-dd{position:relative}
+.dtd-header .dtd-ddm{display:none;position:absolute;top:100%;left:0;z-index:70;min-width:250px;max-height:70vh;overflow:auto;
+  margin:0;padding:8px 0;background:#fff;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.dtd-dd:hover>.dtd-ddm,.dtd-dd:focus-within>.dtd-ddm,.dtd-dd-open>.dtd-ddm{display:block}
+.dtd-header .dtd-ddm a{display:block;padding:10px 18px;color:#1b1b1b;text-decoration:none;font:500 15px/1.3 Poppins,Arial,sans-serif}
+.dtd-header .dtd-ddm a:hover{color:var(--accent);background:#f6f6f6}
+.dtd-hphone{flex:none;display:inline-flex;align-items:center;gap:8px;color:#fff!important;text-decoration:none;
+  font:600 16px/1 Poppins,Arial,sans-serif;padding:11px 16px;border:2px solid rgba(255,255,255,.75);border-radius:5px}
+.dtd-hphone:hover{border-color:var(--accent);color:var(--accent)!important}
+.dtd-hphone svg{width:18px;height:18px;flex:none}
+.dtd-header .dtd-hcta{flex:none;font-weight:700;padding:12px 20px;white-space:nowrap}
+.dtd-burger{display:none;flex:none;width:46px;height:44px;padding:10px;background:none;border:2px solid rgba(255,255,255,.75);
+  border-radius:5px;cursor:pointer}
+.dtd-burger span{display:block;height:2px;background:#fff;margin:5px 0;transition:transform .2s,opacity .2s}
+.dtd-open .dtd-burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.dtd-open .dtd-burger span:nth-child(2){opacity:0}
+.dtd-open .dtd-burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+/* GHL's own quote button: kept working for the popup, but out of sight */
+.dtd-offscreen{position:absolute!important;left:-9999px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
+@media (max-width:1100px){.dtd-header .dtd-nl{padding:12px 8px;font-size:15px}.dtd-hrow{gap:14px}}
+@media (max-width:960px){
+  .dtd-hrow{flex-wrap:wrap;min-height:70px;gap:10px;padding-top:8px;padding-bottom:8px}
+  .dtd-hlogo img{max-width:140px;max-height:52px}
+  .dtd-hphone{margin-left:auto;padding:9px 12px;font-size:15px}
+  .dtd-header .dtd-hcta{display:none}
+  .dtd-burger{display:block}
+  .dtd-nav{display:none;order:9;flex:0 0 100%;flex-direction:column;align-items:stretch;gap:0;margin:4px 0 6px;
+    border-top:1px solid rgba(255,255,255,.2);max-height:calc(100vh - 90px);overflow:auto}
+  .dtd-open .dtd-nav{display:flex}
+  .dtd-header .dtd-nl{width:100%;text-align:left;padding:15px 4px;font-size:17px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .dtd-dd:hover>.dtd-ddm{display:none}
+  .dtd-dd-open>.dtd-ddm,.dtd-dd-open:hover>.dtd-ddm{display:block}
+  .dtd-header .dtd-ddm{position:static;box-shadow:none;border-radius:0;background:rgba(0,0,0,.18);max-height:none;padding:4px 0}
+  .dtd-header .dtd-ddm a{color:#fff;padding:12px 18px}
+  .dtd-header .dtd-ddm a:hover{background:none;color:var(--accent)}
+}
+@media (max-width:420px){.dtd-hphone span{display:none}.dtd-hphone{padding:10px}}
+/* ---------- Coded footer (global section: replaces GHL's large + small footer) ---------- */
+.dtd.dtd-footer{background:#151515;color:rgba(255,255,255,.82);font:400 15px/1.7 Poppins,Arial,sans-serif}
+.dtd-foot a{color:rgba(255,255,255,.82);text-decoration:none}
+.dtd-foot a:hover{color:var(--accent)}
+.dtd-fgrid{display:grid;grid-template-columns:1.3fr 1fr 1.2fr 1.2fr 1fr;gap:36px;padding-top:64px;padding-bottom:48px}
+.dtd-flogo{display:block;width:auto;max-width:170px;max-height:80px;object-fit:contain;margin-bottom:16px}
+.dtd-foot p{margin:0 0 8px}
+.dtd-fh{color:#fff;font-weight:600;font-size:17px;margin-bottom:14px!important;padding-bottom:8px;border-bottom:2px solid var(--accent);display:inline-block}
+.dtd-flist a{display:block;padding:3px 0}
+.dtd-fareas{columns:2;column-gap:16px}
+.dtd-fsocial a{display:inline-block;margin-right:14px;font-weight:600;color:#fff}
+.dtd-fhours{white-space:pre-line}
+.dtd-fbar{border-top:1px solid rgba(255,255,255,.12);font-size:14px}
+.dtd-fbar-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-top:18px;padding-bottom:18px}
+.dtd-flegal{margin:0!important}
+.dtd-flegal a{margin-left:18px}
+@media (max-width:960px){.dtd-fgrid{grid-template-columns:1fr 1fr}.dtd-fbrand{grid-column:1/-1}}
+@media (max-width:560px){.dtd-fgrid{grid-template-columns:1fr;gap:28px;padding-top:48px}.dtd-fareas{columns:2}
+  .dtd-fbar-row{flex-direction:column;text-align:center}.dtd-flegal a{margin:0 9px}}
 .dtd{visibility:visible!important}

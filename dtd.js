@@ -61,24 +61,26 @@
   // text elements. So each site has one hidden GHL text element holding "[[key]]value" pairs
   // between [[dtd-data]] and [[dtd-end]]. We read it, hide it, and fill the page ourselves.
   function readData() {
-    var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    // Every data box on the page counts (the page's own + the header's + the footer's); first value wins
+    var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n, data = null, seen = [];
     while ((n = walk.nextNode())) {
       if (n.nodeValue.indexOf("[[dtd-data]]") === -1 || n.parentElement.closest(".dtd, script, style, textarea")) continue;
       var box = n.parentElement;
       while (box && box.textContent.indexOf("[[dtd-end]]") === -1) box = box.parentElement;
-      if (!box) return null;
-      var text = box.textContent, data = {}, m;
+      if (!box || seen.indexOf(box) !== -1) continue;
+      seen.push(box);
+      var text = box.textContent, m;
       var re = /\[\[([a-z0-9_]+)\]\]([\s\S]*?)(?=\[\[[a-z0-9_-]+\]\]|$)/g;
-      while ((m = re.exec(text))) data[m[1]] = blank(m[2]) ? "" : m[2].trim();
-      // GHL's reviews widget address is just the sub-account's ID
-      if (!data.review_widget_url && data.location_id)
-        data.review_widget_url = "https://backend.leadconnectorhq.com/appengine/reviews/get_widget/" + data.location_id;
+      data = data || {};
+      while ((m = re.exec(text))) if (!(m[1] in data) || !data[m[1]]) data[m[1]] = blank(m[2]) ? "" : m[2].trim();
       box.style.display = "none";
       var wrap = box.closest("[class*='c-paragraph'],[class*='c-text'],[class*='c-heading']");
       if (wrap) wrap.style.display = "none";
-      return data;
     }
-    return null;
+    // GHL's reviews widget address is just the sub-account's ID
+    if (data && !data.review_widget_url && data.location_id)
+      data.review_widget_url = "https://backend.leadconnectorhq.com/appengine/reviews/get_widget/" + data.location_id;
+    return data;
   }
   // Page text lives in the page's GHL Rich Text element (GHL fills it before sending the page, so
   // search engines and AI tools read real sentences). Line N of it goes into the design's slot N.
@@ -87,9 +89,12 @@
       var slots = Array.prototype.slice.call(r.querySelectorAll("[data-slot]"));
       if (!slots.length) return;
       slots.sort(function (a, b) { return a.getAttribute("data-slot") - b.getAttribute("data-slot"); });
-      // The page's text box: the first Rich Text after the design that has a main heading (h1)
-      var box = Array.prototype.filter.call(document.querySelectorAll(".c-rich-text, [id^='rich-text']"), function (x) {
-        return !x.closest(".dtd") && (r.compareDocumentPosition(x) & 4) && x.querySelector("h1");
+      // The page's text box: the first Rich Text after the design that has a main heading (h1).
+      // Header/footer (data-text="section"): the first Rich Text after it in its own section.
+      var own = r.getAttribute("data-text") === "section", scope = own && r.closest("[id^='section-'], .c-section");
+      var box = Array.prototype.filter.call((scope || document).querySelectorAll(".c-rich-text, [id^='rich-text']"), function (x) {
+        return !x.closest(".dtd") && (r.compareDocumentPosition(x) & 4) && !x.parentElement.closest(".c-rich-text") &&
+          (own || x.querySelector("h1"));
       })[0];
       if (!box) { console.warn("dtd: no Rich Text element with the page text found"); return; }
       var lines = Array.prototype.filter.call(box.querySelectorAll("h1,h2,h3,h4,h5,h6,p"), function (e) {
@@ -141,7 +146,15 @@
       if (href.charAt(0) === "/" || href.indexOf(location.hostname) !== -1) { a.removeAttribute("rel"); a.removeAttribute("target"); }
       if (href.charAt(0) === "#" || href.indexOf("tel:") === 0) return;
       // "/" alone = a link whose page slug was empty; keep it only in the breadcrumb, where it means Home
-      if (!href || blank(href) || blank(a.textContent) || (href === "/" && !a.closest(".dtd-crumbs"))) a.parentNode && a.parentNode.removeChild(a);
+      // ("Home" links and the logo link really mean "/")
+      var home = a.closest(".dtd-crumbs") || /^\s*home\s*$/i.test(a.textContent) || a.querySelector("img");
+      if (!href || blank(href) || (blank(a.textContent) && !a.querySelector("img")) || (href === "/" && !home)) a.parentNode && a.parentNode.removeChild(a);
+    });
+    document.querySelectorAll(".dtd [data-menu]").forEach(function (p) {
+      var links = Array.prototype.slice.call(p.querySelectorAll("a"));
+      p.innerHTML = "";
+      links.forEach(function (a) { p.appendChild(a); });
+      if (!links.length) p.classList.add("dtd-empty");
     });
     document.querySelectorAll(".dtd [data-links]").forEach(function (p) {
       var links = Array.prototype.slice.call(p.querySelectorAll("a"));
@@ -265,7 +278,8 @@
 
     // 8. GHL header/footer menus
     tidyMenus();
-    mobileHeader(data || {}, logo);
+    globals();
+    if (!document.querySelector(".dtd-header")) mobileHeader(data || {}, logo);
     watchLate(data || {}, logo);
 
     // Home page service cards: the description is a 2-sentence page intro; a card shows only sentence 1
@@ -332,6 +346,59 @@
       (sec.querySelector(".inner") || sec).appendChild(a);
     });
   }
+  // Coded header/footer (global sections): take over from GHL's own navigation and footer sections
+  function globals() {
+    var head = document.querySelector(".dtd-header"), foot = document.querySelector(".dtd-footer");
+    function section(el) { return el && el.closest("[id^='section-'], .c-section"); }
+    if (head) {
+      var hs = section(head);
+      if (hs) {
+        // GHL hides "desktop" sections on phones by class: our header is for every screen size
+        hs.classList.remove("desktop-only", "mobile-hide", "tablet-hide", "hide-mobile", "hidden-mobile");
+        hs.style.display = "";
+        hs.style.position = "sticky"; hs.style.top = "0"; hs.style.zIndex = "60";
+        // GHL's own "Get Free Quote" button stays (it opens the quote popup) but out of sight
+        Array.prototype.forEach.call(hs.querySelectorAll(".c-button, button, a"), function (b) {
+          if (!b.closest(".dtd") && /get (a )?free quote/i.test(b.textContent)) (b.closest(".c-button") || b).classList.add("dtd-offscreen");
+        });
+        // Old GHL menu / logo / phone button left in this section: hidden (our header has them)
+        Array.prototype.forEach.call(hs.querySelectorAll(".c-nav-menu, .c-image, .c-button"), function (el) {
+          if (!el.closest(".dtd") && !el.classList.contains("dtd-offscreen") && !el.querySelector(".dtd-offscreen")) el.style.display = "none";
+        });
+      }
+      // GHL's other navigation section(s) (e.g. the phone one) are no longer needed
+      document.querySelectorAll("[id^='section-'], .c-section").forEach(function (s) {
+        if (s !== hs && !s.querySelector(".dtd") && s.querySelector(".c-nav-menu")) s.style.display = "none";
+      });
+      var burger = head.querySelector(".dtd-burger");
+      if (burger && !burger.__dtd) {
+        burger.__dtd = 1;
+        burger.addEventListener("click", function () {
+          var open = head.classList.toggle("dtd-open");
+          burger.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+        head.querySelectorAll(".dtd-ddb").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var dd = b.parentNode, open = !dd.classList.contains("dtd-dd-open");
+            head.querySelectorAll(".dtd-dd-open").forEach(function (x) { x.classList.remove("dtd-dd-open"); });
+            if (open) dd.classList.add("dtd-dd-open");
+            b.setAttribute("aria-expanded", open ? "true" : "false");
+          });
+        });
+        document.addEventListener("click", function (e) {
+          if (!e.target.closest(".dtd-dd")) head.querySelectorAll(".dtd-dd-open").forEach(function (x) { x.classList.remove("dtd-dd-open"); });
+          if (e.target.closest(".dtd-header a")) head.classList.remove("dtd-open");
+        });
+      }
+    }
+    if (foot) {
+      var fs = section(foot), next = fs && fs.nextElementSibling;
+      // GHL's small footer (everything after our footer) is no longer needed
+      while (next) { if (!next.querySelector(".dtd")) next.style.display = "none"; next = next.nextElementSibling; }
+      foot.querySelectorAll("[data-year]").forEach(function (y) { y.textContent = new Date().getFullYear(); });
+    }
+  }
+
   // Schema in the page head: drop fields the client left blank (e.g. no Instagram, hidden street address),
   // so Google's checker sees no empty values. Bing and AI crawlers that skip scripts read the original, which is still valid.
   function cleanSchema() {
