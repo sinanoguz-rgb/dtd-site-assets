@@ -292,6 +292,7 @@
     globals();
     unpad();
     fit();
+    autoBright();
     if (!document.querySelector(".dtd-header")) mobileHeader(data || {}, logo);
     watchLate(data || {}, logo);
 
@@ -454,6 +455,33 @@
       while (next) { if (!next.querySelector(".dtd")) next.style.display = "none"; next = next.nextElementSibling; }
       foot.querySelectorAll("[data-year]").forEach(function (y) { y.textContent = new Date().getFullYear(); });
     }
+  }
+
+  // Background photos: measure how dark each one is and brighten dark ones, so every page's banner
+  // looks about as light as a well-lit photo (client photos are often dim). Needs the picture host to
+  // allow it (GHL's media library does); otherwise the photo just stays as it is.
+  function autoBright() {
+    document.querySelectorAll(".dtd img.dtd-hero-media, .dtd img.dtd-bg").forEach(function (img) {
+      var url = img.currentSrc || img.getAttribute("src");
+      if (!url || blank(url) || img.__dtdLit === url) return;
+      img.__dtdLit = url;
+      var probe = new Image();
+      probe.crossOrigin = "anonymous";
+      probe.onload = function () {
+        try {
+          var c = document.createElement("canvas"), x = c.getContext("2d"), sum = 0;
+          c.width = c.height = 24;
+          x.drawImage(probe, 0, 0, 24, 24);
+          var d = x.getImageData(0, 0, 24, 24).data;
+          for (var i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+          var light = sum / (d.length / 4);            // 0 (black) .. 255 (white)
+          var boost = Math.max(1, Math.min(1.8, 125 / Math.max(light, 1))); // 125 = the Service 1 banner Simon liked
+          if (boost > 1.05) img.style.filter = "brightness(" + boost.toFixed(2) + ")";
+          img.setAttribute("data-light", Math.round(light));
+        } catch (e) {}
+      };
+      probe.src = url;
+    });
   }
 
   // GHL's row/column padding around our designs shows as white strips between sections: remove it
