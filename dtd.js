@@ -140,7 +140,8 @@
       var href = (a.getAttribute("href") || "").trim();
       if (href.charAt(0) === "/" || href.indexOf(location.hostname) !== -1) { a.removeAttribute("rel"); a.removeAttribute("target"); }
       if (href.charAt(0) === "#" || href.indexOf("tel:") === 0) return;
-      if (!href || href === "/" || blank(href) || blank(a.textContent)) a.parentNode && a.parentNode.removeChild(a);
+      // "/" alone = a link whose page slug was empty; keep it only in the breadcrumb, where it means Home
+      if (!href || blank(href) || blank(a.textContent) || (href === "/" && !a.closest(".dtd-crumbs"))) a.parentNode && a.parentNode.removeChild(a);
     });
     document.querySelectorAll(".dtd [data-links]").forEach(function (p) {
       var links = Array.prototype.slice.call(p.querySelectorAll("a"));
