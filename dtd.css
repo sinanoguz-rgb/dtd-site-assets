@@ -124,7 +124,7 @@ img[src*="5c20db4c-a6f7-46e4-bfeb-dd8afaf0c07b"]:not(.dtd-logo-ok){visibility:hi
 
 /* Areas, FAQ, contact */
 .dtd-chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-.dtd-chip{background:#fff;color:var(--ink);padding:8px 16px;border-radius:999px;text-decoration:none;font-size:15px}
+.dtd .dtd-chip{background:#fff;color:var(--ink);padding:8px 16px;border-radius:999px;text-decoration:none;font-size:15px}
 .dtd-faq details{background:#fff;border-radius:12px;padding:18px 22px;margin-bottom:12px;box-shadow:0 4px 12px rgba(0,0,0,.06)}
 .dtd-faq summary{cursor:pointer;font-family:Poppins,sans-serif;font-weight:600}
 .dtd-faq details p{margin:12px 0 0}
@@ -153,6 +153,7 @@ img[src*="5c20db4c-a6f7-46e4-bfeb-dd8afaf0c07b"]:not(.dtd-logo-ok){visibility:hi
 .dtd-img-slot img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;display:block}
 .dtd-img-slot picture{display:block}
 .dtd-gallery .dtd-img-slot img{aspect-ratio:1;border-radius:10px;cursor:zoom-in}
+.dtd-photos img{cursor:zoom-in}
 .dtd-reviews{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin:30px 0;text-align:left}
 .dtd-review{background:#fff;color:var(--ink);border-radius:15px;padding:26px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 .dtd-review p{margin:0 0 12px;font-size:16px}
@@ -285,3 +286,36 @@ border-top:1px solid rgba(255,255,255,.2);max-height:calc(100vh - 90px);overflow
 @media (max-width:560px){.dtd-fgrid{grid-template-columns:1fr;gap:28px;padding-top:48px}.dtd-fareas{columns:2}
   .dtd-fbar-row{flex-direction:column;text-align:center}.dtd-flegal a{margin:0 9px}}
 .dtd{visibility:visible!important}
+
+/* Home About Us: local facts strip + map when there is no About photo */
+.dtd-local{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:24px}
+.dtd .dtd-local-item{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:14px 16px;
+  box-shadow:0 4px 14px rgba(0,0,0,.07);color:var(--muted);text-decoration:none;font-size:14px;line-height:1.35;
+  transition:transform .2s,box-shadow .2s}
+.dtd .dtd-local-item:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.13)}
+.dtd-local-item svg{flex:none;width:40px;height:40px;padding:9px;border-radius:50%;background:var(--accent);color:#fff}
+.dtd-local-item strong{display:block;font:600 16px/1.3 Poppins,Arial,sans-serif;color:var(--ink)}
+.dtd-about-media{position:relative}
+.dtd-about-map{display:none;height:100%;min-height:380px;box-shadow:0 6px 18px rgba(0,0,0,.1)}
+.dtd-nophoto .dtd-about-map{display:block}
+.dtd-nophoto .dtd-about-media>.dtd-photos{display:none}
+@media (max-width:860px){.dtd-split>.dtd-about-media{order:3;margin:8px 0 22px}.dtd-about-map{min-height:280px}.dtd-local{order:6}}
+
+/* Footer social links as round brand-colour icon buttons (dtd.js adds the icons) */
+.dtd-fsocial{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px!important}
+.dtd .dtd-fsocial a.dtd-soc{position:relative;display:flex;align-items:center;justify-content:center;width:48px;height:48px;
+  margin:0;border-radius:50%;transition:transform .25s,box-shadow .25s}
+.dtd-soc svg{width:24px;height:24px;transition:transform .5s}
+.dtd-soc-google{background:#fff}
+.dtd-soc-facebook{background:#1877f2}
+.dtd-soc-instagram{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285aeb 90%)}
+.dtd .dtd-fsocial a.dtd-soc:hover,.dtd .dtd-fsocial a.dtd-soc:focus-visible{transform:translateY(-5px) scale(1.08);
+  box-shadow:0 10px 22px rgba(0,0,0,.5),0 0 0 4px rgba(255,255,255,.15)}
+.dtd-soc:hover svg,.dtd-soc:focus-visible svg{transform:rotate(360deg)}
+.dtd-soc::after{content:attr(data-label);position:absolute;bottom:calc(100% + 10px);left:50%;transform:translate(-50%,4px);
+  background:#fff;color:#151515;font:600 12px/1 Poppins,Arial,sans-serif;padding:6px 9px;border-radius:6px;white-space:nowrap;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.dtd-soc:hover::after,.dtd-soc:focus-visible::after{opacity:1;transform:translate(-50%,0)}
+.dtd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:960px){.dtd-fsocial{justify-content:center}}
+@media (prefers-reduced-motion:reduce){.dtd-soc,.dtd-soc svg{transition:none}.dtd-soc:hover svg{transform:none}}

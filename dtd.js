@@ -163,11 +163,32 @@
       links.forEach(function (a) { p.appendChild(a); });
       if (!links.length) p.classList.add("dtd-empty");
     });
+    socialIcons();
     document.querySelectorAll(".dtd [data-links]").forEach(function (p) {
       var links = Array.prototype.slice.call(p.querySelectorAll("a"));
       p.innerHTML = "";
       links.forEach(function (a, n) { if (n) p.appendChild(document.createTextNode(" · ")); p.appendChild(a); });
       if (!links.length) p.classList.add("dtd-empty");
+    });
+  }
+  // Footer social links (Google, Facebook, Instagram): round brand-colour icon buttons with a hover lift
+  // and a small name label. The name stays in the link as hidden text, for screen readers and search engines.
+  var SOCIAL = {
+    google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>',
+    facebook: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.6 1.6-1.6h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.4V14h2.7v8z"/></svg>',
+    instagram: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="#fff" stroke="none"/></svg>'
+  };
+  function socialIcons() {
+    document.querySelectorAll(".dtd .dtd-fsocial a").forEach(function (a) {
+      if (a.classList.contains("dtd-soc")) return;
+      var name = a.textContent.trim(), key = name.toLowerCase();
+      if (!SOCIAL[key]) return;
+      a.classList.add("dtd-soc", "dtd-soc-" + key);
+      a.setAttribute("data-label", name);
+      a.setAttribute("aria-label", name);
+      a.setAttribute("target", "_blank");
+      a.setAttribute("rel", "noopener");
+      a.innerHTML = SOCIAL[key] + '<span class="dtd-sr">' + name + "</span>";
     });
   }
   function fill(data) {
@@ -269,8 +290,30 @@
       if (n === 1) g.classList.add("dtd-one");
       if (n === 0) {
         var split = g.closest(".dtd-split");
-        if (split) split.classList.add("dtd-solo");
+        // Home About Us: no photo -> show the map in its place
+        if (split && split.querySelector(".dtd-about-map")) split.classList.add("dtd-nophoto");
+        else if (split) split.classList.add("dtd-solo");
       }
+    });
+
+    // Home About Us: "Serving N local towns" counts the town chips on the page (hidden if fewer than 2)
+    document.querySelectorAll(".dtd [data-area-count]").forEach(function (el) {
+      var n = Array.prototype.filter.call(document.querySelectorAll(".dtd .dtd-chip"), function (c) {
+        return !c.classList.contains("dtd-empty") && !blank(c.textContent);
+      }).length;
+      if (n < 2) { var box = el.closest("[data-area-count-box]"); if (box) box.style.display = "none"; }
+      else el.textContent = n;
+    });
+    // Home About Us: one long text reads better as two paragraphs (split at the sentence nearest the middle)
+    document.querySelectorAll(".dtd .dtd-about-text").forEach(function (p) {
+      var t = p.textContent.trim(), parts = t.match(/[^.!?]+[.!?]+(\s+|$)/g);
+      if (!parts || parts.length < 4 || p.children.length) return;
+      var half = t.length / 2, run = 0, cut = 0, best = Infinity;
+      parts.forEach(function (x, i) { run += x.length; if (i < parts.length - 1 && Math.abs(run - half) < best) { best = Math.abs(run - half); cut = i + 1; } });
+      var p2 = p.cloneNode(false);
+      p.textContent = parts.slice(0, cut).join("").trim();
+      p2.textContent = parts.slice(cut).join("").trim();
+      p.parentNode.insertBefore(p2, p.nextSibling);
     });
 
     // 7. Hero: video if there is one, else photo
@@ -307,13 +350,13 @@
       if (n && h) n.textContent = h.textContent;
     });
 
-    // 9. Lightbox for gallery photos
+    // 9. Lightbox (click to enlarge) for gallery photos and project / service / about photos
     var lb = document.createElement("div");
     lb.className = "dtd-lightbox";
     lb.innerHTML = "<img alt=''>";
     document.body.appendChild(lb);
     lb.addEventListener("click", function () { lb.classList.remove("on"); });
-    document.querySelectorAll(".dtd .dtd-gallery img").forEach(function (img) {
+    document.querySelectorAll(".dtd .dtd-gallery img, .dtd .dtd-photos img").forEach(function (img) {
       img.addEventListener("click", function () { lb.querySelector("img").src = img.src; lb.classList.add("on"); });
     });
   }
