@@ -332,6 +332,25 @@
       (sec.querySelector(".inner") || sec).appendChild(a);
     });
   }
+  // Schema in the page head: drop fields the client left blank (e.g. no Instagram, hidden street address),
+  // so Google's checker sees no empty values. Bing and AI crawlers that skip scripts read the original, which is still valid.
+  function cleanSchema() {
+    function clean(v) {
+      if (Array.isArray(v)) { v = v.map(clean).filter(function (x) { return x !== undefined; }); return v.length ? v : undefined; }
+      if (v && typeof v === "object") {
+        var out = {}, n = 0;
+        Object.keys(v).forEach(function (k) { var c = clean(v[k]); if (c !== undefined) { out[k] = c; n++; } });
+        return n ? out : undefined;
+      }
+      return (typeof v === "string" && blank(v)) ? undefined : v;
+    }
+    document.querySelectorAll('script[type="application/ld+json"]').forEach(function (sc) {
+      if (sc.getAttribute("data-dtd-clean")) return;
+      try { sc.textContent = JSON.stringify(clean(JSON.parse(sc.textContent)) || {}); sc.setAttribute("data-dtd-clean", "1"); } catch (e) {}
+    });
+  }
+  cleanSchema();
+
   // Exact full width (CSS 100vw also counts the scrollbar)
   function fit() {
     var w = document.documentElement.clientWidth;
