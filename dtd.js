@@ -202,6 +202,10 @@
     if (!data && tries < 3) return; // the data element may not be on the page yet; try again later
     done = true;
     if (data) fill(data);
+    // GHL may fill the reviews box address itself (empty when the value is empty): use the sub-account's own widget
+    if (data && data.review_widget_url) document.querySelectorAll(".dtd iframe.lc_reviews_widget").forEach(function (f) {
+      if (blank(f.getAttribute("src"))) f.setAttribute("src", data.review_widget_url);
+    });
     fillSlots();
     fillImages();
     tidyLinks();
@@ -479,6 +483,11 @@
       if (sc.getAttribute("data-dtd-clean")) return;
       try { sc.textContent = JSON.stringify(clean(JSON.parse(sc.textContent)) || {}); sc.setAttribute("data-dtd-clean", "1"); } catch (e) {}
     });
+    // GHL's page script adds a second copy of the schema after loading: keep one
+    var seenLd = {};
+    document.querySelectorAll('script[type="application/ld+json"]').forEach(function (sc) {
+      if (seenLd[sc.textContent]) sc.parentNode.removeChild(sc); else seenLd[sc.textContent] = 1;
+    });
   }
   cleanSchema();
 
@@ -497,6 +506,6 @@
   setTimeout(fit, 0); setTimeout(fit, 1500);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
   else run();
-  setTimeout(function () { run(); tidyMenus(); }, 1500); // GHL sometimes renders late
-  setTimeout(function () { run(); tidyMenus(); }, 4000);
+  setTimeout(function () { run(); tidyMenus(); cleanSchema(); }, 1500); // GHL sometimes renders late
+  setTimeout(function () { run(); tidyMenus(); cleanSchema(); }, 4000);
 })();
