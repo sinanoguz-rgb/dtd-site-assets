@@ -144,7 +144,13 @@
     document.querySelectorAll(".dtd a").forEach(function (a) {
       var href = (a.getAttribute("href") || "").trim();
       if (href.charAt(0) === "/" || href.indexOf(location.hostname) !== -1) { a.removeAttribute("rel"); a.removeAttribute("target"); }
-      if (href.charAt(0) === "#" || href.indexOf("tel:") === 0) return;
+      if (href.indexOf("tel:") === 0) {
+        var digits = href.slice(4).replace(/[^0-9]/g, "");
+        if (digits.length === 10) digits = "1" + digits;
+        if (digits.length >= 11) a.setAttribute("href", "tel:+" + digits);
+        return;
+      }
+      if (href.charAt(0) === "#") return;
       // "/" alone = a link whose page slug was empty; keep it only in the breadcrumb, where it means Home
       // ("Home" links and the logo link really mean "/")
       var home = a.closest(".dtd-crumbs") || /^\s*home\s*$/i.test(a.textContent) || a.querySelector("img");
@@ -279,6 +285,8 @@
     // 8. GHL header/footer menus
     tidyMenus();
     globals();
+    unpad();
+    fit();
     if (!document.querySelector(".dtd-header")) mobileHeader(data || {}, logo);
     watchLate(data || {}, logo);
 
@@ -384,6 +392,27 @@
       document.querySelectorAll("[id^='section-'], .c-section").forEach(function (s) {
         if (s !== hs && !s.querySelector(".dtd") && s.querySelector(".c-nav-menu")) s.style.display = "none";
       });
+      // Full menu if it fits on this screen; else drop the header quote button; else the phone-style menu
+      var row = head.querySelector(".dtd-hrow");
+      var sizeHead = function () {
+        if (!row) return;
+        head.classList.remove("dtd-mob", "dtd-nocta");
+        var tooWide = function () {
+          var navs = head.querySelectorAll(".dtd-nav>.dtd-nl, .dtd-nav>.dtd-dd>.dtd-ddb"), tall = false;
+          navs.forEach(function (n) { if (n.getBoundingClientRect().height > 48) tall = true; });
+          return row.scrollWidth > row.clientWidth + 1 || tall;
+        };
+        if (window.innerWidth <= 760) { head.classList.add("dtd-mob"); return; }
+        if (tooWide()) head.classList.add("dtd-nocta");
+        if (tooWide()) head.classList.add("dtd-mob");
+      };
+      sizeHead();
+      if (!head.__dtdSize) {
+        head.__dtdSize = 1;
+        window.addEventListener("resize", sizeHead);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeHead);
+        head.querySelectorAll("img").forEach(function (im) { im.addEventListener("load", sizeHead); });
+      }
       var burger = head.querySelector(".dtd-burger");
       if (burger && !burger.__dtd) {
         burger.__dtd = 1;
@@ -417,6 +446,17 @@
     }
   }
 
+  // GHL's row/column padding around our designs shows as white strips between sections: remove it
+  function unpad() {
+    document.querySelectorAll(".dtd").forEach(function (r) {
+      var el = r.parentElement;
+      while (el && !(el.id || "").match(/^section-/)) {
+        if (el.classList.contains("c-row") || el.classList.contains("c-column")) { el.style.paddingTop = "0"; el.style.paddingBottom = "0"; }
+        el = el.parentElement;
+      }
+    });
+  }
+
   // Schema in the page head: drop fields the client left blank (e.g. no Instagram, hidden street address),
   // so Google's checker sees no empty values. Bing and AI crawlers that skip scripts read the original, which is still valid.
   function cleanSchema() {
@@ -445,7 +485,8 @@
       r.style.marginLeft = -r.getBoundingClientRect().left + "px";
     });
   }
-  window.addEventListener("resize", fit);
+  var fitT;
+  window.addEventListener("resize", function () { fit(); clearTimeout(fitT); fitT = setTimeout(fit, 250); });
   window.addEventListener("load", fit);
   setTimeout(fit, 0); setTimeout(fit, 1500);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);

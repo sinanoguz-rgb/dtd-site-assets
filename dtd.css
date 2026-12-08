@@ -169,7 +169,8 @@ img.dtd-mlogo{display:block!important;width:auto!important;max-width:150px!impor
 .c-nav-menu .dropdown-menu .dropdown-item:hover a,.c-nav-menu .dropdown-menu .dropdown-item a:hover,
 #nav-menu-popup .nav-menu .nav-menu-item:hover>a,#nav-menu-popup .nav-dropdown-menu .nav-menu-item:hover a{color:var(--dtd-accent,#da4f22)!important}
 /* Phones: the photo comes first in each text+photo box */
-@media (max-width:860px){.dtd-split>.dtd-photos{order:-1}}
+/* Phones: kicker, question, then the photo, then the text (like the client's old pages) */
+@media (max-width:860px){.dtd-split{display:flex;flex-direction:column;gap:0;align-items:stretch}.dtd-split-text>.dtd-more{align-self:center}.dtd-split>.dtd-split-text{display:contents}.dtd-split-text>*{order:5}.dtd-split-text>.dtd-kicker{order:1}.dtd-split-text>.dtd-kicker+*{order:2}.dtd-split>.dtd-photos{order:3;margin:8px 0 22px}}
 /* Phones: calmer top banner (smaller type, buttons side by side) */
 @media (max-width:600px){
   .dtd-hero{min-height:auto}
@@ -220,22 +221,23 @@ img.dtd-mlogo{display:block!important;width:auto!important;max-width:150px!impor
 /* GHL's own quote button: kept working for the popup, but out of sight */
 .dtd-offscreen{position:absolute!important;left:-9999px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
 @media (max-width:1100px){.dtd-header .dtd-nl{padding:12px 8px;font-size:15px}.dtd-hrow{gap:14px}}
-@media (max-width:960px){
-  .dtd-hrow{flex-wrap:wrap;min-height:70px;gap:10px;padding-top:8px;padding-bottom:8px}
-  .dtd-hlogo img{max-width:140px;max-height:52px}
-  .dtd-hphone{margin-left:auto;padding:9px 12px;font-size:15px}
-  .dtd-header .dtd-hcta{display:none}
-  .dtd-burger{display:block}
-  .dtd-nav{display:none;order:9;flex:0 0 100%;flex-direction:column;align-items:stretch;gap:0;margin:4px 0 6px;
-    border-top:1px solid rgba(255,255,255,.2);max-height:calc(100vh - 90px);overflow:auto}
-  .dtd-open .dtd-nav{display:flex}
-  .dtd-header .dtd-nl{width:100%;text-align:left;padding:15px 4px;font-size:17px;border-bottom:1px solid rgba(255,255,255,.12)}
-  .dtd-dd:hover>.dtd-ddm{display:none}
-  .dtd-dd-open>.dtd-ddm,.dtd-dd-open:hover>.dtd-ddm{display:block}
-  .dtd-header .dtd-ddm{position:static;box-shadow:none;border-radius:0;background:rgba(0,0,0,.18);max-height:none;padding:4px 0}
-  .dtd-header .dtd-ddm a{color:#fff;padding:12px 18px}
-  .dtd-header .dtd-ddm a:hover{background:none;color:var(--accent)}
-}
+/* Phone-style header: dtd.js adds .dtd-mob when the full menu does not fit (narrow screen, long logo) */
+.dtd-header.dtd-mob .dtd-hrow{flex-wrap:wrap;min-height:70px;gap:10px;padding-top:8px;padding-bottom:8px}
+.dtd-header.dtd-mob .dtd-hlogo img{max-width:140px;max-height:52px}
+.dtd-header.dtd-mob .dtd-hphone{margin-left:auto;padding:9px 12px;font-size:15px}
+.dtd-header.dtd-mob .dtd-hcta{display:none}
+.dtd-header.dtd-mob .dtd-burger{display:block}
+.dtd-header.dtd-mob .dtd-nav{display:none;order:9;flex:0 0 100%;flex-direction:column;align-items:stretch;gap:0;margin:4px 0 6px;
+border-top:1px solid rgba(255,255,255,.2);max-height:calc(100vh - 90px);overflow:auto}
+.dtd-header.dtd-mob.dtd-open .dtd-nav{display:flex}
+.dtd-header.dtd-mob .dtd-nl{width:100%;text-align:left;padding:15px 4px;font-size:17px;border-bottom:1px solid rgba(255,255,255,.12)}
+.dtd-header.dtd-mob .dtd-dd:hover>.dtd-ddm{display:none}
+.dtd-header.dtd-mob .dtd-dd-open>.dtd-ddm,.dtd-header.dtd-mob .dtd-dd-open:hover>.dtd-ddm{display:block}
+.dtd-header.dtd-mob .dtd-ddm{position:static;box-shadow:none;border-radius:0;background:rgba(0,0,0,.18);max-height:none;padding:4px 0}
+.dtd-header.dtd-mob .dtd-ddm a{color:#fff;padding:12px 18px}
+.dtd-header.dtd-mob .dtd-ddm a:hover{background:none;color:var(--accent)}
+.dtd-header.dtd-nocta .dtd-hcta{display:none}
+.dtd-header .dtd-nl,.dtd-hphone{white-space:nowrap}
 @media (max-width:420px){.dtd-hphone span{display:none}.dtd-hphone{padding:10px}}
 /* ---------- Coded footer (global section: replaces GHL's large + small footer) ---------- */
 .dtd.dtd-footer{background:#151515;color:rgba(255,255,255,.82);font:400 15px/1.7 Poppins,Arial,sans-serif}
@@ -253,7 +255,7 @@ img.dtd-mlogo{display:block!important;width:auto!important;max-width:150px!impor
 .dtd-fbar-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-top:18px;padding-bottom:18px}
 .dtd-flegal{margin:0!important}
 .dtd-flegal a{margin-left:18px}
-@media (max-width:960px){.dtd-fgrid{grid-template-columns:1fr 1fr}.dtd-fbrand{grid-column:1/-1}}
+@media (max-width:960px){.dtd-fgrid{grid-template-columns:1fr 1fr;text-align:center}.dtd-fbrand{grid-column:1/-1}.dtd-flogo{margin:0 auto 16px}.dtd-fsocial a{margin:0 8px}}
 @media (max-width:560px){.dtd-fgrid{grid-template-columns:1fr;gap:28px;padding-top:48px}.dtd-fareas{columns:2}
   .dtd-fbar-row{flex-direction:column;text-align:center}.dtd-flegal a{margin:0 9px}}
 .dtd{visibility:visible!important}
