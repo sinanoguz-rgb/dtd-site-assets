@@ -144,17 +144,18 @@
     document.querySelectorAll(".dtd a").forEach(function (a) {
       var href = (a.getAttribute("href") || "").trim();
       if (href.charAt(0) === "/" || href.indexOf(location.hostname) !== -1) { a.removeAttribute("rel"); a.removeAttribute("target"); }
-      if (href.indexOf("tel:") === 0) {
-        var digits = href.slice(4).replace(/[^0-9]/g, "");
-        if (digits.length === 10) digits = "1" + digits;
-        if (digits.length >= 11) a.setAttribute("href", "tel:+" + digits);
-        return;
-      }
+      if (href.indexOf("tel:") === 0) return; // tidied below, with every phone link on the page
       if (href.charAt(0) === "#") return;
       // "/" alone = a link whose page slug was empty; keep it only in the breadcrumb, where it means Home
       // ("Home" links and the logo link really mean "/")
       var home = a.closest(".dtd-crumbs") || /^\s*home\s*$/i.test(a.textContent) || a.querySelector("img");
       if (!href || blank(href) || (blank(a.textContent) && !a.querySelector("img")) || (href === "/" && !home)) a.parentNode && a.parentNode.removeChild(a);
+    });
+    // Phone links anywhere on the page (ours and GHL's): digits only, so every phone dials them
+    document.querySelectorAll('a[href^="tel:"]').forEach(function (a) {
+      var digits = a.getAttribute("href").slice(4).replace(/[^0-9]/g, "");
+      if (digits.length === 10) digits = "1" + digits;
+      if (digits.length >= 11) a.setAttribute("href", "tel:+" + digits);
     });
     document.querySelectorAll(".dtd [data-menu]").forEach(function (p) {
       var links = Array.prototype.slice.call(p.querySelectorAll("a"));
