@@ -301,6 +301,22 @@
       var m = p.textContent.trim().match(/^(.+?[.!?])\s+\S/);
       if (m) p.textContent = m[1];
     });
+    // Flip cards: the back shows the service name again (copied here so Google reads each name only once)
+    document.querySelectorAll(".dtd .dtd-tile").forEach(function (t) {
+      var n = t.querySelector(".dtd-tile-name"), h = t.querySelector(".dtd-front h3, .dtd-front [data-slot]");
+      if (n && h) n.textContent = h.textContent;
+    });
+    // Flip cards on touch screens (no hover): first tap flips the card, second tap opens the service page
+    if (window.matchMedia && window.matchMedia("(hover: none)").matches) {
+      document.querySelectorAll(".dtd .dtd-tile").forEach(function (t) {
+        t.addEventListener("click", function (e) {
+          if (t.classList.contains("dtd-flipped")) return;
+          e.preventDefault();
+          document.querySelectorAll(".dtd .dtd-tile.dtd-flipped").forEach(function (o) { o.classList.remove("dtd-flipped"); });
+          t.classList.add("dtd-flipped");
+        });
+      });
+    }
 
     // 9. Lightbox for gallery photos
     var lb = document.createElement("div");
