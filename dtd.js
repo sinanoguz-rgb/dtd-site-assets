@@ -384,6 +384,11 @@
         Array.prototype.forEach.call(hs.querySelectorAll(".c-button, button, a"), function (b) {
           if (!b.closest(".dtd") && /get (a )?free quote/i.test(b.textContent)) (b.closest(".c-button") || b).classList.add("dtd-offscreen");
         });
+        // GHL's other columns in this section lie on top of our header (invisible) and catch the clicks
+        // on the phone and quote buttons: let clicks pass through them (GHL's hidden quote button still works)
+        Array.prototype.forEach.call(hs.querySelectorAll(".c-column"), function (c) {
+          if (!c.querySelector(".dtd")) c.style.pointerEvents = "none";
+        });
         // Old GHL menu / logo / phone button left in this section: hidden (our header has them)
         Array.prototype.forEach.call(hs.querySelectorAll(".c-nav-menu, .c-image, .c-button"), function (el) {
           if (!el.closest(".dtd") && !el.classList.contains("dtd-offscreen") && !el.querySelector(".dtd-offscreen")) el.style.display = "none";
