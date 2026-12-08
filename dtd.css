@@ -54,11 +54,13 @@ html,body{overflow-x:hidden}
 
 /* Hero: video or photo background */
 .dtd-hero{position:relative;min-height:80vh;display:flex;align-items:center;color:#fff;background:#000}
-.dtd-hero-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3}
+.dtd-hero-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
 /* Section background photo behind a dark layer (reviews), like the original */
 .dtd-has-bg{position:relative;overflow:hidden}
-.dtd-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.3;z-index:0}
+.dtd-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;z-index:0}
 .dtd-has-bg>.dtd-wrap{position:relative;z-index:1}
+/* Brighter background photos (55%): a soft shadow keeps the white text readable */
+.dtd-hero h1,.dtd-hero h2,.dtd-hero p,.dtd-hero .dtd-crumbs,.dtd-has-bg>.dtd-wrap>h2,.dtd-has-bg>.dtd-wrap>.dtd-kicker{text-shadow:0 2px 12px rgba(0,0,0,.65)}
 /* Hide the template's logo placeholder until the real logo is in */
 img[src*="5c20db4c-a6f7-46e4-bfeb-dd8afaf0c07b"]:not(.dtd-logo-ok){visibility:hidden}
 .dtd-dark{background:#000}
