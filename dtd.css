@@ -163,4 +163,22 @@ img.dtd-mlogo{display:block!important;width:auto!important;max-width:150px!impor
 /* Anything the script marks empty disappears */
 .dtd-empty{display:none!important}
 /* Styles loaded: show the design (the page code hides it until now) */
+/* GHL menu (header + phone menu): hovered item and dropdown options light up in the brand accent color */
+.c-nav-menu .nav-menu>.nav-menu-item:hover>a,.c-nav-menu .nav-menu>.nav-menu-item>a:hover,
+.c-nav-menu .dropdown-menu .dropdown-item:hover a,.c-nav-menu .dropdown-menu .dropdown-item a:hover,
+#nav-menu-popup .nav-menu .nav-menu-item:hover>a,#nav-menu-popup .nav-dropdown-menu .nav-menu-item:hover a{color:var(--dtd-accent,#da4f22)!important}
+/* Phones: the photo comes first in each text+photo box */
+@media (max-width:860px){.dtd-split>.dtd-photos{order:-1}}
+/* Phones: calmer top banner (smaller type, buttons side by side) */
+@media (max-width:600px){
+  .dtd-hero{min-height:auto}
+  .dtd-hero .dtd-wrap{padding-top:52px;padding-bottom:100px}
+  .dtd-hero-line,.dtd h1.dtd-hero-line{font-size:17px;line-height:1.35}
+  .dtd-hero-title{font-size:34px;margin-bottom:.35em}
+  .dtd-hero-sub{font-size:16px;font-weight:500;line-height:1.6}
+  .dtd-hero .dtd-btns{flex-wrap:nowrap;gap:10px;margin-top:20px}
+  .dtd-hero .dtd-btn{flex:1;text-align:center;font-size:15px;padding:14px 8px;white-space:nowrap}
+  .dtd-hero .dtd-btn-ghost span{display:none}
+  .dtd-hero .dtd-btn-ghost::after{content:" Now"}
+}
 .dtd{visibility:visible!important}

@@ -199,7 +199,10 @@
     root.forEach(function (r) {
       var m = r.getAttribute("data-main"), a = r.getAttribute("data-accent");
       if (!blank(m)) r.style.setProperty("--main", m.trim());
-      if (!blank(a)) r.style.setProperty("--accent", a.trim());
+      if (!blank(a)) {
+        r.style.setProperty("--accent", a.trim());
+        document.documentElement.style.setProperty("--dtd-accent", a.trim()); // GHL menu hover (outside .dtd)
+      }
     });
 
     // Photo with a fallback (e.g. no service photo -> the site's hero image)
