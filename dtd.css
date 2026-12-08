@@ -214,6 +214,9 @@ img.dtd-mlogo{display:block!important;width:auto!important;max-width:150px!impor
 .dtd-open .dtd-burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
 .dtd-open .dtd-burger span:nth-child(2){opacity:0}
 .dtd-open .dtd-burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+/* The header's GHL section: shown on every screen size, pinned to the top */
+.dtd-hsec{display:block!important}
+@media (max-width:767px){.dtd-hsec{position:sticky!important;top:0!important}}
 /* GHL's own quote button: kept working for the popup, but out of sight */
 .dtd-offscreen{position:absolute!important;left:-9999px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important}
 @media (max-width:1100px){.dtd-header .dtd-nl{padding:12px 8px;font-size:15px}.dtd-hrow{gap:14px}}

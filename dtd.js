@@ -354,9 +354,17 @@
       var hs = section(head);
       if (hs) {
         // GHL hides "desktop" sections on phones by class: our header is for every screen size
-        hs.classList.remove("desktop-only", "mobile-hide", "tablet-hide", "hide-mobile", "hidden-mobile");
-        hs.style.display = "";
-        hs.style.position = "sticky"; hs.style.top = "0"; hs.style.zIndex = "60";
+        // GHL puts its hiding classes back when it redraws, so keep watching and undo it each time
+        var HIDE = ["desktop-only", "mobile-only", "mobile-hide", "tablet-hide", "desktop-hide", "hide-mobile", "hidden-mobile"];
+        var keep = function () {
+          if (HIDE.some(function (c) { return hs.classList.contains(c); })) hs.classList.remove.apply(hs.classList, HIDE);
+          if (hs.style.getPropertyValue("display") !== "block" || hs.style.getPropertyPriority("display") !== "important")
+            hs.style.setProperty("display", "block", "important");
+        };
+        keep();
+        hs.classList.add("dtd-hsec");
+        new MutationObserver(keep).observe(hs, { attributes: true, attributeFilter: ["class", "style"] });
+        hs.style.zIndex = "60";
         // GHL's own "Get Free Quote" button stays (it opens the quote popup) but out of sight
         Array.prototype.forEach.call(hs.querySelectorAll(".c-button, button, a"), function (b) {
           if (!b.closest(".dtd") && /get (a )?free quote/i.test(b.textContent)) (b.closest(".c-button") || b).classList.add("dtd-offscreen");
