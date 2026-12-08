@@ -409,7 +409,7 @@
       var fs = section(foot), next = fs && fs.nextElementSibling;
       // The old GHL footer rows in the same section (logo, buttons, hours): hidden, ours replaces them
       if (fs) fs.querySelectorAll(".c-row").forEach(function (row) {
-        if (!row.querySelector(".dtd") && !row.closest(".c-row:not(:scope) .dtd")) row.style.display = "none";
+        if (!row.querySelector(".dtd")) row.style.display = "none";
       });
       // GHL's small footer (everything after our footer) is no longer needed
       while (next) { if (!next.querySelector(".dtd")) next.style.display = "none"; next = next.nextElementSibling; }
