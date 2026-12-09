@@ -403,3 +403,22 @@ border-top:1px solid rgba(255,255,255,.2);max-height:calc(100vh - 90px);overflow
   .dtd-cta.dtd-waved{padding-top:100px;padding-bottom:100px}
   .dtd-cta-map{height:280px;margin-top:32px}
 }
+/* Contact page: ways to reach the company (call / email / location / hours) */
+.dtd-reach-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:36px;text-align:center}
+.dtd .dtd-reach-card{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;color:var(--ink);text-decoration:none;
+  border-radius:16px;padding:32px 20px 26px;box-shadow:0 8px 22px rgba(0,0,0,.08);border-top:4px solid var(--accent);
+  transition:transform .25s,box-shadow .25s}
+.dtd a.dtd-reach-card:hover{transform:translateY(-5px);box-shadow:0 16px 32px rgba(0,0,0,.14)}
+.dtd-reach-icon{width:58px;height:58px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.dtd-reach-icon svg{width:26px;height:26px}
+.dtd-reach-label{font:700 14px/1 Poppins,Arial,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.dtd-reach-card p{margin:0;font:600 17px/1.5 Poppins,Arial,sans-serif;overflow-wrap:anywhere}
+.dtd-reach-card .dtd-reach-hours{font-weight:500;font-size:15px;white-space:pre-line}
+@media (max-width:960px){.dtd-reach-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.dtd-reach-grid{grid-template-columns:1fr}}
+/* Contact page: map beside the towns served */
+.dtd-where-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:34px}
+.dtd-where .dtd-map{height:400px;box-shadow:0 14px 32px rgba(0,0,0,.3)}
+.dtd-where-note{font-size:18px;margin:0 0 4px}
+.dtd-where .dtd-chips{margin-top:14px}
+@media (max-width:860px){.dtd-where-grid{grid-template-columns:1fr;gap:26px}.dtd-where .dtd-map{height:300px}.dtd-where-towns{text-align:center}.dtd-where .dtd-chips{justify-content:center}}
