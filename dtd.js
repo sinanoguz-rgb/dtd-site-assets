@@ -247,6 +247,13 @@
     });
     fillSlots();
     fillImages();
+    // Google Maps addresses: a name like "3C Home & Hearth" has an "&" that cuts the search short; encode it
+    document.querySelectorAll(".dtd iframe[src*='google.com/maps?q='], .dtd a[href*='google.com/maps?q=']").forEach(function (el) {
+      var at = el.tagName === "A" ? "href" : "src", u = el.getAttribute(at), i = u.indexOf("?q=") + 3;
+      var end = u.indexOf("&output=embed"), q = u.slice(i, end > -1 ? end : u.length);
+      try { q = decodeURIComponent(q.replace(/\+/g, " ")); } catch (e) {}
+      el.setAttribute(at, u.slice(0, i) + encodeURIComponent(q.replace(/\s+/g, " ").trim()) + (end > -1 ? u.slice(end) : ""));
+    });
     heroForm();
     tidyLinks();
     // FAQ logo panel: hide it when the client has no logo
