@@ -426,3 +426,5 @@ border-top:1px solid rgba(255,255,255,.2);max-height:calc(100vh - 90px);overflow
 .dtd-hero-grid.dtd-has-form{align-items:start}
 .dtd-has-form>.dtd-hero-copy{padding-top:70px}
 @media (max-width:960px){.dtd-has-form>.dtd-hero-copy{padding-top:0}}
+/* Phones: no form in the banner (the Get Free Quote button opens the quote popup instead) */
+@media (max-width:767px){.dtd-has-form>.dtd-hero-form{display:none}}
