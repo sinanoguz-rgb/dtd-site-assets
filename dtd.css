@@ -383,3 +383,23 @@ border-top:1px solid rgba(255,255,255,.2);max-height:calc(100vh - 90px);overflow
   .dtd-faq-side{display:none}
 }
 .dtd-gallery-main+.dtd-waved>.dtd-wave-top path{fill:var(--main)}
+/* GHL page padding: no blank strip under the page design or above our footer */
+.c-section:has(.dtd-hero){padding-bottom:0!important}
+.c-section:has(.dtd-footer){padding-top:0!important}
+/* FAQ side panel: logo, then quote / call / email buttons */
+.dtd-faq-side{flex-direction:column;gap:30px;padding:40px 36px}
+.dtd-faq-btns{display:flex;flex-direction:column;gap:12px;width:100%;max-width:320px}
+.dtd-faq-btns .dtd-btn{text-align:center;padding:13px 18px;font-size:16px;border-radius:10px;white-space:nowrap}
+.dtd-faq-btns .dtd-btn-ghost{background:transparent;border:2px solid rgba(255,255,255,.85);color:#fff!important}
+.dtd-faq-btns .dtd-btn-ghost:hover{background:#fff;color:var(--main)!important;filter:none}
+/* Home: bottom "Get a free quote" banner with the map */
+.dtd-cta.dtd-waved{padding-top:170px;padding-bottom:160px}
+.dtd-cta-title{font:800 clamp(30px,4vw,52px)/1.15 Poppins,Arial,sans-serif;text-transform:uppercase;color:#fff;
+  text-shadow:0 3px 16px rgba(0,0,0,.6);margin:0 auto 6px;max-width:900px}
+.dtd-cta .dtd-btns{justify-content:center;margin-top:28px}
+.dtd-cta .dtd-btn{font-weight:700;font-size:17px}
+.dtd-cta-map{display:block;max-width:900px;height:360px;margin:44px auto 0;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+@media (max-width:860px){
+  .dtd-cta.dtd-waved{padding-top:100px;padding-bottom:100px}
+  .dtd-cta-map{height:280px;margin-top:32px}
+}
