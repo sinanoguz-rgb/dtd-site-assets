@@ -138,6 +138,24 @@
       });
     });
   }
+  // Home banner: move the page's GHL quote form card (the column holding the form) into the banner's
+  // right side, like the client's old site. GHL may render the form late, so this runs more than once.
+  // The section it came from (the old quote box: heading, phone, email, map) is hidden.
+  function heroForm() {
+    document.querySelectorAll(".dtd [data-form-slot]").forEach(function (slot) {
+      if (slot.children.length) return;
+      var form = Array.prototype.filter.call(document.querySelectorAll(".c-form"), function (f) {
+        return !f.closest(".dtd") && !f.closest("[class*='popup'], [id*='popup']");
+      })[0];
+      if (!form) return;
+      var card = form.closest(".c-column") || form;
+      if (card.querySelector(".dtd")) card = form; // never move the column that holds the design itself
+      var sec = card.closest(".c-section, [id^='section-']");
+      slot.appendChild(card);
+      slot.parentNode.classList.add("dtd-has-form");
+      if (sec && !sec.querySelector(".dtd")) sec.style.display = "none";
+    });
+  }
   // Links: GHL's Rich Text adds rel="nofollow" and target="_blank" to every link; undo that for our own
   // pages. Drop links whose address or text came out empty, and tidy "a · b · c" lists.
   function tidyLinks() {
@@ -229,7 +247,12 @@
     });
     fillSlots();
     fillImages();
+    heroForm();
     tidyLinks();
+    // FAQ logo panel: hide it when the client has no logo
+    document.querySelectorAll(".dtd .dtd-faq-logo").forEach(function (img) {
+      if (blank(img.getAttribute("src"))) img.parentNode.classList.add("dtd-empty");
+    });
     // Pieces that only make sense when a value is set (e.g. "30 years in business"): data-if holds the value
     document.querySelectorAll(".dtd [data-if]").forEach(function (el) {
       if (blank(el.getAttribute("data-if"))) el.classList.add("dtd-empty");
@@ -572,6 +595,7 @@
   setTimeout(fit, 0); setTimeout(fit, 1500);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
   else run();
-  setTimeout(function () { run(); tidyMenus(); cleanSchema(); }, 1500); // GHL sometimes renders late
-  setTimeout(function () { run(); tidyMenus(); cleanSchema(); }, 4000);
+  setTimeout(function () { run(); heroForm(); tidyMenus(); cleanSchema(); }, 1500); // GHL sometimes renders late
+  setTimeout(function () { run(); heroForm(); tidyMenus(); cleanSchema(); }, 4000);
+  setTimeout(heroForm, 8000);
 })();

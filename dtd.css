@@ -334,3 +334,52 @@ border-top:1px solid rgba(255,255,255,.2);max-height:calc(100vh - 90px);overflow
 .dtd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:960px){.dtd-fsocial{justify-content:center}}
 @media (prefers-reduced-motion:reduce){.dtd-soc,.dtd-soc svg{transition:none}.dtd-soc:hover svg{transform:none}}
+/* GHL's page section puts 20px of padding above the top banner (a blank white bar): remove it */
+.c-section:has(.dtd-hero){padding-top:0!important}
+/* Phone icon in the "Call" buttons */
+.dtd-btn svg{width:18px;height:18px;vertical-align:-3px;margin-right:8px;fill:currentColor}
+/* Top banner with the GHL quote form card on the right (home page; dtd.js moves the form in) */
+.dtd-hero{min-height:88vh}
+.dtd-hero-form{display:none}
+.dtd-hero-grid.dtd-has-form{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:48px;align-items:center;max-width:1240px}
+.dtd-has-form>.dtd-hero-form{display:block}
+.dtd-has-form .dtd-hero-title{font-size:clamp(38px,4.6vw,64px)}
+.dtd-hero-form>*{width:100%!important;max-width:470px!important;margin:0 0 0 auto!important;border-radius:14px!important;
+  overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.dtd-hero-form .ghl-form-wrap,.dtd-hero-form .form-builder--wrap{max-width:100%!important}
+.dtd-hero .dtd-hero-form,.dtd-hero .dtd-hero-form *{text-shadow:none}
+@media (max-width:960px){
+  .dtd-hero-grid.dtd-has-form{grid-template-columns:1fr;gap:34px}
+  .dtd-hero-form>*{margin:0 auto!important}
+}
+/* Service cards: 3 per row, bigger */
+.dtd-svc-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:40px}
+.dtd-svc-grid .dtd-fc{min-height:300px}
+.dtd .dtd-svc-grid .dtd-front h3{font-size:18px}
+@media (max-width:900px){.dtd-svc-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
+@media (max-width:540px){.dtd-svc-grid{grid-template-columns:1fr}}
+/* Home gallery on the brand color */
+.dtd-gallery-main .dtd-kicker{color:#fff;opacity:.85}
+.dtd-gallery-main h2{color:#fff}
+.dtd-gallery-main .dtd-gallery img{box-shadow:0 8px 22px rgba(0,0,0,.28)}
+/* FAQ: questions on the left as accent-colored bars, the company logo on a brand panel on the right */
+.dtd-faq-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:40px;align-items:start;margin-top:30px}
+.dtd-faq-grid:has(.dtd-faq-side.dtd-empty){grid-template-columns:1fr}
+.dtd-faq .dtd-faq-list details{padding:0;overflow:hidden;background:#fff;border-radius:12px;margin-bottom:14px;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+.dtd-faq .dtd-faq-list summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  background:var(--accent);color:#fff;padding:18px 22px;transition:filter .2s}
+.dtd-faq .dtd-faq-list summary::-webkit-details-marker{display:none}
+.dtd-faq .dtd-faq-list summary::after{content:"+";flex:none;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;font:600 22px/1 Poppins,Arial,sans-serif;transition:transform .25s}
+.dtd-faq .dtd-faq-list details[open] summary::after{transform:rotate(45deg)}
+.dtd-faq .dtd-faq-list summary:hover{filter:brightness(1.08)}
+.dtd-faq .dtd-faq-list summary h3{color:#fff}
+.dtd-faq .dtd-faq-list details p{margin:0;padding:18px 22px}
+.dtd-faq-side{position:sticky;top:120px;background:var(--main);border-radius:16px;padding:40px;display:flex;align-items:center;
+  justify-content:center;min-height:320px;box-shadow:0 10px 26px rgba(0,0,0,.15)}
+.dtd-faq-logo{width:100%;max-width:230px;height:auto;display:block}
+@media (max-width:860px){
+  .dtd-faq-grid{grid-template-columns:1fr;gap:24px}
+  .dtd-faq-side{display:none}
+}
+.dtd-gallery-main+.dtd-waved>.dtd-wave-top path{fill:var(--main)}
