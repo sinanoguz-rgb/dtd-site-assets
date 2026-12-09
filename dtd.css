@@ -422,3 +422,7 @@ border-top:1px solid rgba(255,255,255,.2);max-height:calc(100vh - 90px);overflow
 .dtd-where-note{font-size:18px;margin:0 0 4px}
 .dtd-where .dtd-chips{margin-top:14px}
 @media (max-width:860px){.dtd-where-grid{grid-template-columns:1fr;gap:26px}.dtd-where .dtd-map{height:300px}.dtd-where-towns{text-align:center}.dtd-where .dtd-chips{justify-content:center}}
+/* Banner with the form: text sits near the top beside the form (not in the middle of a tall form) */
+.dtd-hero-grid.dtd-has-form{align-items:start}
+.dtd-has-form>.dtd-hero-copy{padding-top:70px}
+@media (max-width:960px){.dtd-has-form>.dtd-hero-copy{padding-top:0}}
