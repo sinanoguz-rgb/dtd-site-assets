@@ -428,3 +428,19 @@ border-top:1px solid rgba(255,255,255,.2);max-height:calc(100vh - 90px);overflow
 @media (max-width:960px){.dtd-has-form>.dtd-hero-copy{padding-top:0}}
 /* Phones: no form in the banner (the Get Free Quote button opens the quote popup instead) */
 @media (max-width:767px){.dtd-has-form>.dtd-hero-form{display:none}}
+/* Gallery page: project highlight cards (photo, "[Service] in [Town]", link to the service page) */
+.dtd-proj-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:36px;text-align:left}
+.dtd .dtd-proj{display:flex;flex-direction:column;background:#fff;color:var(--ink);text-decoration:none;border-radius:16px;overflow:hidden;
+  box-shadow:0 8px 22px rgba(0,0,0,.09);transition:transform .25s,box-shadow .25s}
+.dtd .dtd-proj:hover{transform:translateY(-5px);box-shadow:0 16px 32px rgba(0,0,0,.15)}
+.dtd-proj img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.dtd-proj-body{display:flex;flex-direction:column;gap:6px;padding:18px 20px 20px;border-top:4px solid var(--accent)}
+.dtd .dtd-proj h3{font-size:19px;margin:0}
+.dtd-proj-go{font:600 15px/1.4 Poppins,Arial,sans-serif;color:var(--accent)}
+@media (max-width:900px){.dtd-proj-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
+@media (max-width:540px){.dtd-proj-grid{grid-template-columns:1fr}}
+/* Few project cards: keep them centred */
+.dtd-proj-grid{display:flex;flex-wrap:wrap;justify-content:center}
+.dtd .dtd-proj{flex:0 1 calc((100% - 52px)/3)}
+@media (max-width:900px){.dtd .dtd-proj{flex-basis:calc((100% - 18px)/2)}}
+@media (max-width:540px){.dtd .dtd-proj{flex-basis:100%}}

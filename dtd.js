@@ -157,6 +157,16 @@
       if (sec && !sec.querySelector(".dtd")) sec.style.display = "none";
     });
   }
+  // Pages with our bottom quote banner but no form in the top banner (gallery): hide the old GHL quote
+  // section; the banner's button and the header button open the quote popup instead.
+  function hideQuote() {
+    if (!document.querySelector(".dtd .dtd-cta") || document.querySelector(".dtd [data-form-slot]")) return;
+    Array.prototype.forEach.call(document.querySelectorAll(".c-form"), function (f) {
+      if (f.closest(".dtd") || f.closest("[class*='popup'], [id*='popup']") || !f.getClientRects().length) return;
+      var sec = f.closest(".c-section, [id^='section-']");
+      if (sec && !sec.querySelector(".dtd")) sec.style.display = "none";
+    });
+  }
   // Links: GHL's Rich Text adds rel="nofollow" and target="_blank" to every link; undo that for our own
   // pages. Drop links whose address or text came out empty, and tidy "a · b · c" lists.
   function tidyLinks() {
@@ -256,6 +266,7 @@
       el.setAttribute(at, u.slice(0, i) + encodeURIComponent(q.replace(/\s+/g, " ").trim()) + (end > -1 ? u.slice(end) : ""));
     });
     heroForm();
+    hideQuote();
     tidyLinks();
     // FAQ logo panel: hide it when the client has no logo
     document.querySelectorAll(".dtd .dtd-faq-logo").forEach(function (img) {
@@ -603,7 +614,7 @@
   setTimeout(fit, 0); setTimeout(fit, 1500);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
   else run();
-  setTimeout(function () { run(); heroForm(); tidyMenus(); cleanSchema(); }, 1500); // GHL sometimes renders late
-  setTimeout(function () { run(); heroForm(); tidyMenus(); cleanSchema(); }, 4000);
-  setTimeout(heroForm, 8000);
+  setTimeout(function () { run(); heroForm(); hideQuote(); tidyMenus(); cleanSchema(); }, 1500); // GHL sometimes renders late
+  setTimeout(function () { run(); heroForm(); hideQuote(); tidyMenus(); cleanSchema(); }, 4000);
+  setTimeout(function () { heroForm(); hideQuote(); }, 8000);
 })();
