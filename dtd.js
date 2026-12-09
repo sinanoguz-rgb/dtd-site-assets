@@ -145,7 +145,8 @@
     document.querySelectorAll(".dtd [data-form-slot]").forEach(function (slot) {
       if (slot.children.length) return;
       var form = Array.prototype.filter.call(document.querySelectorAll(".c-form"), function (f) {
-        return !f.closest(".dtd") && !f.closest("[class*='popup'], [id*='popup']");
+        // visible forms only: pages can hold old hidden sections with another form in them
+        return !f.closest(".dtd") && !f.closest("[class*='popup'], [id*='popup']") && f.getClientRects().length > 0;
       })[0];
       if (!form) return;
       var card = form.closest(".c-column") || form;
