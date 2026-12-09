@@ -287,15 +287,14 @@ border-top:1px solid rgba(255,255,255,.2);max-height:calc(100vh - 90px);overflow
   .dtd-fbar-row{flex-direction:column;text-align:center}.dtd-flegal a{margin:0 9px}}
 .dtd{visibility:visible!important}
 
-/* Home About Us: big photo (About Us Picture, or the logo if there is none) with an offset accent frame,
+/* Home About Us: big photo (About Us Picture, or the logo if there is none, kept smaller so it stays sharp),
    text beside it, then 2 local boxes */
 .dtd-about .dtd-split{grid-template-columns:1fr 1.15fr;align-items:stretch;gap:56px}
 .dtd-about-media{position:relative;min-height:440px}
-.dtd-about-media::before{content:"";position:absolute;inset:22px -14px -14px 22px;border:3px solid var(--accent);border-radius:18px}
 .dtd-about-media>.dtd-photos{position:relative;height:100%;display:block}
 .dtd .dtd-about-media img{position:relative;width:100%;height:100%;min-height:440px;aspect-ratio:auto;object-fit:cover;
   border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.16);cursor:zoom-in}
-.dtd .dtd-about-media img.dtd-fallback{object-fit:contain;background:var(--main);padding:12%;cursor:default}
+.dtd .dtd-about-media img.dtd-fallback{object-fit:contain;background:var(--main);padding:20%;cursor:default}
 .dtd-about .dtd-split-text{align-self:center}
 .dtd-about .dtd-solo>.dtd-about-media{display:none}
 .dtd-about .dtd-solo{grid-template-columns:1fr}
@@ -306,7 +305,7 @@ border-top:1px solid rgba(255,255,255,.2);max-height:calc(100vh - 90px);overflow
 .dtd .dtd-local-item:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(0,0,0,.13)}
 .dtd-local-item svg{flex:none;width:40px;height:40px;padding:9px;border-radius:50%;background:var(--accent);color:#fff}
 .dtd-local-item strong{display:block;font:600 16px/1.3 Poppins,Arial,sans-serif;color:var(--ink)}
-@media (max-width:860px){.dtd-about .dtd-split{gap:0}.dtd-split>.dtd-about-media{order:3;margin:8px 14px 30px 0;min-height:0}
+@media (max-width:860px){.dtd-about .dtd-split{gap:0}.dtd-split>.dtd-about-media{order:3;margin:8px 0 26px;min-height:0}
   .dtd .dtd-about-media img{min-height:0;aspect-ratio:4/3}.dtd-local{order:6}}
 @media (max-width:480px){.dtd-local{grid-template-columns:1fr}}
 /* Service area chips: accent pills with a pin, lift on hover */
