@@ -140,6 +140,26 @@
       });
     });
   }
+  // Home "Latest tips" strip: move the page's GHL Blog Posts element into the strip. The strip stays hidden
+  // until the element shows at least one post (GHL loads the posts after the page, so this runs more than once).
+  function fillBlog() {
+    document.querySelectorAll(".dtd [data-blog-slot]").forEach(function (slot) {
+      var sec = slot.closest("[data-blog-section]");
+      if (!slot.children.length) {
+        var el = Array.prototype.filter.call(document.querySelectorAll(".c-blog"), function (b) { return !b.closest(".dtd"); })[0];
+        if (!el) return;
+        slot.appendChild(el);
+        // GHL can load the posts late: check again whenever the element changes
+        if (window.MutationObserver) new MutationObserver(function () {
+          var p = slot.querySelectorAll("a[href*='/post/'], a[href*='/b/'], .blog-item, [class*='blog-card']");
+          var sec2 = slot.closest("[data-blog-section]");
+          if (sec2) sec2.hidden = !p.length || !!slot.querySelector(".empty-blogs");
+        }).observe(slot, { childList: true, subtree: true });
+      }
+      var posts = slot.querySelectorAll("a[href*='/post/'], a[href*='/b/'], .blog-item, [class*='blog-card']");
+      if (sec) sec.hidden = !posts.length || !!slot.querySelector(".empty-blogs");
+    });
+  }
   // Home banner: move the page's GHL quote form card (the column holding the form) into the banner's
   // right side, like the client's old site. GHL may render the form late, so this runs more than once.
   // The section it came from (the old quote box: heading, phone, email, map) is hidden.
@@ -268,6 +288,7 @@
       el.setAttribute(at, u.slice(0, i) + encodeURIComponent(q.replace(/\s+/g, " ").trim()) + (end > -1 ? u.slice(end) : ""));
     });
     heroForm();
+    fillBlog();
     hideQuote();
     tidyLinks();
     // FAQ logo panel: hide it when the client has no logo
@@ -616,7 +637,7 @@
   setTimeout(fit, 0); setTimeout(fit, 1500);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
   else run();
-  setTimeout(function () { run(); heroForm(); hideQuote(); tidyMenus(); cleanSchema(); }, 1500); // GHL sometimes renders late
-  setTimeout(function () { run(); heroForm(); hideQuote(); tidyMenus(); cleanSchema(); }, 4000);
-  setTimeout(function () { heroForm(); hideQuote(); }, 8000);
+  setTimeout(function () { run(); heroForm(); fillBlog(); hideQuote(); tidyMenus(); cleanSchema(); }, 1500); // GHL sometimes renders late
+  setTimeout(function () { run(); heroForm(); fillBlog(); hideQuote(); tidyMenus(); cleanSchema(); }, 4000);
+  setTimeout(function () { heroForm(); fillBlog(); hideQuote(); }, 8000);
 })();
