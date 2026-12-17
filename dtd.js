@@ -55,7 +55,9 @@
     if (ghlBtn) { ghlBtn.click(); return; }
     var target = Array.prototype.filter.call(document.querySelectorAll("form, iframe[src*='form']"),
       function (f) { return !f.closest(".dtd"); })[0];
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (target) { target.scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+    // No popup and no form on this page (e.g. GHL's blog post pages): go to the contact page
+    location.href = "/contact-us";
   });
   // GHL does not fill {{custom_values.x}} inside code elements, but it does fill them in its own
   // text elements. So each site has one hidden GHL text element holding "[[key]]value" pairs
