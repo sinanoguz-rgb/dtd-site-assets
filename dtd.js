@@ -193,6 +193,7 @@
   // pages. Drop links whose address or text came out empty, and tidy "a · b · c" lists.
   function tidyLinks() {
     document.querySelectorAll(".dtd a").forEach(function (a) {
+      if (a.closest(".c-blog")) return; // GHL's Blog Posts element (moved into the Latest Tips strip): its post titles are links with no href
       var href = (a.getAttribute("href") || "").trim();
       if (href.charAt(0) === "/" || href.indexOf(location.hostname) !== -1) { a.removeAttribute("rel"); a.removeAttribute("target"); }
       if (href.indexOf("tel:") === 0) return; // tidied below, with every phone link on the page
