@@ -156,6 +156,11 @@
           if (sec2) sec2.hidden = !p.length || !!slot.querySelector(".empty-blogs");
         }).observe(slot, { childList: true, subtree: true });
       }
+      // GHL draws the element a second time in its old place (dtd.css hides that copy). If the posts are only in the
+      // second copy, show that one in the strip instead.
+      var any = "a[href*='/post/'], a[href*='/b/'], .blog-item, [class*='blog-card']";
+      var copy = Array.prototype.filter.call(document.querySelectorAll(".c-blog"), function (b) { return !b.closest(".dtd"); })[0];
+      if (copy && copy.querySelector(any) && !slot.querySelector(any)) { slot.textContent = ""; slot.appendChild(copy); }
       var posts = slot.querySelectorAll("a[href*='/post/'], a[href*='/b/'], .blog-item, [class*='blog-card']");
       if (sec) sec.hidden = !posts.length || !!slot.querySelector(".empty-blogs");
     });
