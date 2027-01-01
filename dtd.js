@@ -59,6 +59,27 @@
     // No popup and no form on this page (e.g. GHL's blog post pages): go to the contact page
     location.href = "/contact-us";
   });
+  // The sub-account this page belongs to, from GHL's own page data (Home has no data box with the ID)
+  function accountId() {
+    var s = document.getElementById("__NUXT_DATA__");
+    var m = s && s.textContent.match(/pageName[\\"]+:.{0,300}?locationId[\\"]+:[\\"]+([A-Za-z0-9]{15,30})[\\"]/);
+    return m ? m[1] : "";
+  }
+  // A client without reviews yet: the widget would say "0.00, 0 reviews". Ask it for its count and leave the
+  // reviews section out until there are some (it comes back by itself). No answer: everything stays as it is.
+  function hideNoReviews() {
+    if (!window.fetch) return;
+    document.querySelectorAll(".dtd iframe.lc_reviews_widget").forEach(function (f) {
+      var u = f.getAttribute("src") || "";
+      if (u.indexOf("/reviews/get_widget/") === -1) return;
+      fetch(u).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
+        if (!/"totalReviews"\s*:\s*0(?![\d.])/.test(t)) return;
+        f.classList.add("dtd-empty");
+        var sec = f.closest("section");
+        if (sec && !sec.querySelector(".dtd-review:not(.dtd-empty)")) sec.classList.add("dtd-empty");
+      }).catch(function () {});
+    });
+  }
   // GHL does not fill {{custom_values.x}} inside code elements, but it does fill them in its own
   // text elements. So each site has one hidden GHL text element holding "[[key]]value" pairs
   // between [[dtd-data]] and [[dtd-end]]. We read it, hide it, and fill the page ourselves.
@@ -80,6 +101,7 @@
       if (wrap) wrap.style.display = "none";
     }
     // GHL's reviews widget address is just the sub-account's ID
+    if (data && !data.location_id) data.location_id = accountId();
     if (data && !data.review_widget_url && data.location_id)
       data.review_widget_url = "https://backend.leadconnectorhq.com/appengine/reviews/get_widget/" + data.location_id;
     return data;
@@ -297,6 +319,7 @@
     fillBlog();
     hideQuote();
     tidyLinks();
+    hideNoReviews();
     // FAQ logo panel: hide it when the client has no logo
     document.querySelectorAll(".dtd .dtd-faq-logo").forEach(function (img) {
       if (blank(img.getAttribute("src"))) img.parentNode.classList.add("dtd-empty");
