@@ -69,13 +69,14 @@
   // reviews section out until there are some (it comes back by itself). No answer: everything stays as it is.
   function hideNoReviews() {
     if (!window.fetch) return;
-    document.querySelectorAll(".dtd iframe.lc_reviews_widget").forEach(function (f) {
+    // ".dtd" pages have our own review box; the Thank You page still has GHL's own element (a plain iframe)
+    document.querySelectorAll(".dtd iframe.lc_reviews_widget, .c-review-widget iframe").forEach(function (f) {
       var u = f.getAttribute("src") || "";
       if (u.indexOf("/reviews/get_widget/") === -1) return;
       fetch(u).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
         if (!/"totalReviews"\s*:\s*0(?![\d.])/.test(t)) return;
         f.classList.add("dtd-empty");
-        var sec = f.closest("section");
+        var sec = f.closest("section") || f.closest(".c-section");
         if (sec && !sec.querySelector(".dtd-review:not(.dtd-empty)")) sec.classList.add("dtd-empty");
       }).catch(function () {});
     });
