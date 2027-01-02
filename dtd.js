@@ -65,6 +65,30 @@
     var m = s && s.textContent.match(/pageName[\\"]+:.{0,300}?locationId[\\"]+:[\\"]+([A-Za-z0-9]{15,30})[\\"]/);
     return m ? m[1] : "";
   }
+  // Put GHL's widget into the box ourselves, as part of our own page. Then the box is exactly as tall as its
+  // content, and Chrome's phone test view shows it at full width (it gives boxes from another website half of it).
+  // If anything is missing, the box stays as it was.
+  function showReviews(f, u, t) {
+    if (f.__dtdDoc || !/<head>/i.test(t) || t.indexOf("reputation-review-widget") === -1) return;
+    f.__dtdDoc = 1;
+    f.addEventListener("load", function () {
+      var d = null, w, head;
+      try { d = f.contentDocument; } catch (e) {}
+      w = d && d.getElementById("reputation-review-widget");
+      if (!w) return;
+      d.documentElement.style.overflow = "hidden";
+      function size() {
+        head = w.querySelector(".header-container"); // 60 px of nothing when the widget has no title
+        if (head && !head.textContent.trim() && !head.querySelector("img, svg, button")) head.style.display = "none";
+        var h = Math.ceil(w.getBoundingClientRect().height);
+        if (h > 80) { f.style.minHeight = "0"; f.style.height = h + "px"; }
+      }
+      size();
+      if (window.ResizeObserver) new ResizeObserver(size).observe(w);
+      else [500, 1500, 4000].forEach(function (ms) { setTimeout(size, ms); });
+    });
+    f.srcdoc = t.replace(/<head>/i, '<head><base href="' + u.replace(/"/g, "&quot;") + '">');
+  }
   // A client without reviews yet: the widget would say "0.00, 0 reviews". Ask it for its count and leave the
   // reviews section out until there are some (it comes back by itself). No answer: everything stays as it is.
   function hideNoReviews() {
@@ -74,7 +98,7 @@
       var u = f.getAttribute("src") || "";
       if (u.indexOf("/reviews/get_widget/") === -1) return;
       fetch(u).then(function (r) { return r.ok ? r.text() : ""; }).then(function (t) {
-        if (!/"totalReviews"\s*:\s*0(?![\d.])/.test(t)) return;
+        if (!/"totalReviews"\s*:\s*0(?![\d.])/.test(t)) return showReviews(f, u, t);
         f.classList.add("dtd-empty");
         var sec = f.closest("section") || f.closest(".c-section");
         if (sec && !sec.querySelector(".dtd-review:not(.dtd-empty)")) sec.classList.add("dtd-empty");
